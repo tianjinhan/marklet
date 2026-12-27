@@ -1,10 +1,16 @@
 # Reviewers requested automatically on pull requests.
-# Add a second handle only after that person has accepted a collaborator invite;
-# an unknown handle silently does nothing and shows a warning in repository settings.
+# Both maintainers are listed on every path: GitHub asks the group for one
+# approval, so either of us can unblock the other. Do not list handles that
+# have not accepted a collaborator invite — they silently do nothing.
 
-* @tianjinhan
+* @tianjinhan @carrot2333
 
-# When a second maintainer joins, split the hot files explicitly, e.g.:
-# /src/lib/sync.ts       @tianjinhan @second-handle
-# /src/library/          @second-handle
-# /docs/                 @tianjinhan @second-handle
+# Hot files: keep both handles here too, but agree in the issue before touching
+# these, since two people editing them at once is how the merge conflicts start.
+/src/lib/sync.ts        @tianjinhan @carrot2333
+/src/lib/i18n.ts        @tianjinhan @carrot2333
+
+# If we ever add a third maintainer, split ownership instead of stacking
+# everyone on every path, e.g.:
+# /src/library/          @carrot2333
+# /docs/                 @tianjinhan
