@@ -5,6 +5,16 @@
   "description": "Marklet - highlight, note & recall. A local-first web clipping extension for Chrome and Edge.",
   "license": "MIT",
   "author": "Jinhan Tian (田锦涵)",
+  "contributors": [
+    {
+      "name": "Jinhan Tian (田锦涵)",
+      "url": "https://github.com/tianjinhan"
+    },
+    {
+      "name": "carrot2333",
+      "url": "https://github.com/carrot2333"
+    }
+  ],
   "homepage": "https://github.com/tianjinhan/marklet#readme",
   "repository": {
     "type": "git",
