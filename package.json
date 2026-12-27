@@ -32,7 +32,7 @@
     "icons": "node scripts/gen-icons.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify": "npm run typecheck && npm test && npm run build"
+    "verify": "node scripts/check-i18n.mjs && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "dexie": "^4.0.8",
