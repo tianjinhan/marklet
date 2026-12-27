@@ -1,5 +1,7 @@
 # Marklet
 
+**English** · [简体中文](README.zh-CN.md)
+
 **Highlight, note & recall.** A local-first web clipper for Chrome and Edge: the sentence you save stays highlighted on the page, your library is searchable offline, and "sync" means a folder on a WebDAV server you already own — not an account on ours.
 
 ![version](https://img.shields.io/badge/version-0.9.0-2f6f4e)
