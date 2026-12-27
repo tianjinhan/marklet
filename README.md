@@ -169,6 +169,8 @@ Two decisions worth knowing before touching the code. Content scripts never touc
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for the house rules, then run `npm run verify` before pushing.
 
+Marklet is maintained by [@tianjinhan](https://github.com/tianjinhan) and [@carrot2333](https://github.com/carrot2333); roles and what each of us covers are in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+
 `main` is protected: every change, including maintainer changes, arrives as a pull request with green CI and one approval. If you want something small to start with, look for [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue).
 
 ## Roadmap
