@@ -71,6 +71,13 @@ Review expectations:
 - Reviewers comment on correctness, data safety and long-term cost — not on taste. If you disagree with a suggestion, say why in the thread instead of pushing past it.
 - The author merges their own pull request after approval, using **Squash and merge**, then deletes the branch. That keeps `main` linear and one commit per change.
 
+### Pull requests from forks
+
+Pull requests from outside forks are welcome, with two rules of their own:
+
+- The first CI run on a fork pull request waits for a maintainer to approve it (GitHub marks it `action_required`). Approve the run, then read the diff.
+- A fork pull request that touches `.github/workflows/`, `package.json` scripts or `scripts/` is read line by line by a maintainer before approval. Those files execute code inside CI, so they do not ride in on a docs-sized review.
+
 ## Releases
 
 Maintainers only. The flow is:
