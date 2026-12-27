@@ -8,6 +8,7 @@ A local-first web clipper and highlighter for Chrome and Edge. It saves selectio
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![manifest](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-4285F4)
+[![CI](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg)](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml)
 
 No account, no Marklet server, no telemetry. Everything you clip stays in the browser's IndexedDB. Sync is optional and writes to a WebDAV server you already have.
 

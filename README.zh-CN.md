@@ -17,7 +17,7 @@
 - **中文能搜。** 本地倒排索引 + CJK 双字分词，不联网、不用向量，一万张卡片在笔记本上约 140 毫秒。
 - **同步可审计。** 一个 JSON 包放在你自己的 WebDAV 目录里，带冲突审查、每日快照和一步撤销，而不是悄悄的后写覆盖。
 
-逐条横向对比（含竞品和「哪一项它其实比 Marklet 强」）见 [英文 README 的对比表](README.md#how-it-compares)。
+逐条横向对比（含竞品和「哪一项它其实比 Marklet 强」）见 [英文 README 的对比表](README.md#compared-with-other-tools)。
 
 ## 它刻意不做什么
 
@@ -33,7 +33,7 @@
 - **锚点是尽力而为。** 页面被大改之后高亮可能丢，卡片不会丢。
 - **只有中英两种界面。**
 
-完整英文说明见 [README.md](README.md#what-marklet-deliberately-does-not-do)。
+完整英文说明见 [README.md](README.md#limitations)。
 
 ## 安装
 
@@ -120,7 +120,7 @@ npm run build      # esbuild 输出到 dist/
 | `npm test` | Vitest 套件，81 个测试：core 38 / sync 28 / duplicates 10 / snapshots 5 |
 | `npm run verify` | typecheck + test + build，提交前必跑 |
 
-架构说明和「动代码前该知道的设计决定」见 [README.md](README.md#under-the-hood)（英文）：content script 不碰 IndexedDB、高亮走 CSS Custom Highlight API 不改 DOM、锚点是 `exact + prefix + suffix + offset`。
+架构说明和「动代码前该知道的设计决定」见 [README.md](README.md#development)（英文）：content script 不碰 IndexedDB、高亮走 CSS Custom Highlight API 不改 DOM、锚点是 `exact + prefix + suffix + offset`。
 
 ## 一起做
 
