@@ -10,6 +10,7 @@
 export interface ZipFile {
   name: string;
   content: string;
+  mtime?: number;
 }
 
 const CRC_TABLE = (() => {
@@ -28,22 +29,29 @@ function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** MS-DOS timestamp pair, which is what the ZIP header has room for. */
+/** MS-DOS timestamp pair, clamped to the 1980–2107 range the ZIP header supports. */
 function dosStamp(ts: number): { time: number; date: number } {
   const d = new Date(ts);
+  const year = d.getFullYear();
+  if (year < 1980) {
+    return { time: 0, date: (1 << 5) | 1 };
+  }
+  if (year > 2107) {
+    return { time: (23 << 11) | (59 << 5) | 29, date: ((2107 - 1980) << 9) | (12 << 5) | 31 };
+  }
   const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
-  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const date = ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   return { time, date };
 }
 
 export function createZip(files: ZipFile[], now = Date.now()): Uint8Array {
   const encoder = new TextEncoder();
-  const { time, date } = dosStamp(now);
 
   const entries = files.map((f) => {
     const name = encoder.encode(f.name);
     const data = encoder.encode(f.content);
-    return { name, data, crc: crc32(data), offset: 0 };
+    const stamp = dosStamp(f.mtime ?? now);
+    return { name, data, crc: crc32(data), offset: 0, time: stamp.time, date: stamp.date };
   });
 
   let size = 22;
@@ -64,8 +72,8 @@ export function createZip(files: ZipFile[], now = Date.now()): Uint8Array {
     u16(20);                 // version needed
     u16(0x0800);             // UTF-8 name flag
     u16(0);                  // method: stored
-    u16(time);
-    u16(date);
+    u16(e.time);
+    u16(e.date);
     u32(e.crc);
     u32(e.data.length);
     u32(e.data.length);
@@ -83,8 +91,8 @@ export function createZip(files: ZipFile[], now = Date.now()): Uint8Array {
     u16(20);
     u16(0x0800);
     u16(0);
-    u16(time);
-    u16(date);
+    u16(e.time);
+    u16(e.date);
     u32(e.crc);
     u32(e.data.length);
     u32(e.data.length);
