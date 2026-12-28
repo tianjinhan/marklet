@@ -91,6 +91,32 @@ export function markdownFilenameFor(c: Clip): string {
   return `${timestamp(c.createdAt, false)}-${raw || 'clip'}.md`;
 }
 
+/** One file per card, newest first, with duplicate titles disambiguated. */
+export function clipsToMarkdownFiles(clips: Clip[]): { name: string; content: string }[] {
+  const seen = new Map<string, number>();
+  return [...clips]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map((c) => {
+      const base = markdownFilenameFor(c);
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      const name = count === 0 ? base : base.replace(/\.md$/, `-${count + 1}.md`);
+      return { name, content: clipToMarkdown(c) };
+    });
+}
+
+export function downloadBytes(filename: string, bytes: Uint8Array, mime: string): void {
+  const blob = new Blob([bytes as unknown as BlobPart], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 export function downloadText(filename: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
@@ -109,6 +135,10 @@ export function bundleFilename(): string {
 
 export function markdownFilename(): string {
   return `marklet-${dateStr(Date.now())}.md`;
+}
+
+export function vaultFilename(): string {
+  return `marklet-notes-${dateStr(Date.now())}.zip`;
 }
 
 export function parseBundle(text: string): ExportBundle | null {

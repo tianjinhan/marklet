@@ -7,6 +7,7 @@ All notable changes to Marklet. Versions follow the extension's own numbering; p
 ### Added
 
 - **Per-card Markdown export.** Selecting one card in the library and exporting Markdown now writes a single file with YAML front matter — `title`, `url`, `page`, `site`, `author`, `published`, `clipped`, `kind`, `image`, `tags` — instead of folding it into the dated digest. Fields that are unknown are omitted rather than written empty, tags become a block list, and values are escaped so the front matter stays valid YAML. Several selected cards still export as one digest.
+- **Card folder export.** Settings → *Export card folder (ZIP)* writes every active card as its own `.md` (same front matter as the single-card export) inside one archive. The ZIP writer is ~120 lines in `src/lib/zip.ts`, stored entries, no dependency; names carry the UTF-8 flag, which Finder, Windows Explorer and Python's `zipfile` read correctly (Info-ZIP's `unzip` 6.0, still shipped on macOS, ignores the flag and may show mojibake while extracting).
 - **`docs/anchoring.md`** — how a quote is stored and found again: the text map, the three capture candidates, the context scoring, the constants, and the cases where recovery legitimately fails.
 
 ### Changed
