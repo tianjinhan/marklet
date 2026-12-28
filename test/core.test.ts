@@ -5,6 +5,7 @@ import { clipToMarkdown, clipsToMarkdown, clipsToMarkdownFiles, markdownFilename
 import { createZip } from '../src/lib/zip';
 import { resolveAnchor } from '../src/lib/anchor';
 import { dailyPick } from '../src/lib/db';
+import { parseBookmarksHtml, bookmarkToClip } from '../src/lib/bookmarks';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
 import type { Clip } from '../src/lib/types';
 
@@ -66,6 +67,72 @@ describe('SearchIndex', () => {
     const ix = new SearchIndex();
     ix.build(clips);
     expect(ix.search('zzzz不存在')).toEqual([]);
+  });
+});
+
+describe('parseBookmarksHtml', () => {
+  const html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Bookmarks</TITLE>
+<H1>Bookmarks</H1>
+<DL><p>
+    <DT><H3 ADD_DATE="1700000000" PERSONAL_TOOLBAR_FOLDER="true">书签栏</H3>
+    <DL><p>
+        <DT><H3 ADD_DATE="1700000000">设计</H3>
+        <DL><p>
+            <DT><A HREF="https://example.com/a?utm_source=feed&amp;utm_medium=rss" ADD_DATE="1700000000">A &amp; B</A>
+            <DT><A HREF="https://example.com/a">Same link twice</A>
+            <DT><A HREF="javascript:void(0)">Bookmarklet</A>
+            <DT><H3>工具</H3>
+            <DL><p>
+                <DT><A HREF=\'https://tools.example.com/x\' ICON="data:image/png;base64,AAA">工具 &lt;beta&gt;</A>
+            </DL><p>
+        </DL><p>
+        <DT><A HREF="https://news.example.com/">No folder</A>
+    </DL><p>
+</DL><p>`;
+
+  it('reads every http link, in order, without the tracking parameters', () => {
+    const got = parseBookmarksHtml(html);
+    expect(got.map((b) => b.url)).toEqual([
+      'https://example.com/a',
+      'https://tools.example.com/x',
+      'https://news.example.com',
+    ]);
+  });
+
+  it('decodes entities in titles and drops inline markup', () => {
+    const got = parseBookmarksHtml(html);
+    expect(got[0].title).toBe('A & B');
+    expect(got[1].title).toBe('工具 <beta>');
+  });
+
+  it('uses the innermost folder as the tag source', () => {
+    const got = parseBookmarksHtml(html);
+    expect(got[0].folder).toBe('设计');
+    expect(got[1].folder).toBe('工具');
+  });
+
+  it('skips non-http links such as bookmarklets', () => {
+    expect(parseBookmarksHtml(html).some((b) => b.url.startsWith('javascript:'))).toBe(false);
+  });
+
+  it('collapses a link that appears twice', () => {
+    expect(parseBookmarksHtml(html).filter((b) => b.url === 'https://example.com/a')).toHaveLength(1);
+  });
+
+  it('returns nothing for a file with no links', () => {
+    expect(parseBookmarksHtml('<DL><p></DL><p>')).toEqual([]);
+  });
+
+  it('turns a bookmark into a page card that carries the folder as a tag', () => {
+    const card = bookmarkToClip({ url: 'https://example.com/a', title: 'A', folder: '设计' }, 1700000000000);
+    expect(card.kind).toBe('page');
+    expect(card.quote).toBe('');
+    expect(card.tags).toEqual(['设计']);
+    expect(card.source).toEqual({ url: 'https://example.com/a', title: 'A' });
+    expect(card.createdAt).toBe(1700000000000);
+    expect(bookmarkToClip({ url: 'https://x.test/', title: 'X' }).tags).toEqual([]);
   });
 });
 

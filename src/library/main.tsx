@@ -27,6 +27,7 @@ import {
   vaultFilename,
 } from '../lib/export';
 import { createZip } from '../lib/zip';
+import { parseBookmarksHtml, bookmarkToClip } from '../lib/bookmarks';
 import { clipsToCitations } from '../lib/cite';
 import { seedDemoCards } from '../lib/demo';
 import {
@@ -174,10 +175,12 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
         </div>
       ) : (
         <>
-          <div className="clip-quote">
+          <div className={clip.quote ? 'clip-quote' : 'clip-quote clip-quote-empty'}>
             {clip.kind === 'page' && <span className="kind-badge">{t.pageCard}</span>}
             {clip.kind === 'image' && <span className="kind-badge">{t.imageCard}</span>}
-            {markHits(clip.quote, query)}
+            {clip.quote
+              ? markHits(clip.quote, query)
+              : <span className="clip-title-lead">{markHits(clip.source.title, query)}</span>}
           </div>
           {clip.kind === 'page' && clip.pageContent && (
             <div className="page-content-wrap">
@@ -269,6 +272,7 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
   const [lastRestore, setLastRestore] = useState<RestoreRecord | null>(null);
   const [restoring, setRestoring] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const bookmarkRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setSync(settings.sync); }, [settings.sync]);
 
@@ -451,6 +455,18 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
     const clips = await listActive();
     downloadText(`marklet-citations-${style}.txt`, clipsToCitations(clips, style), 'text/plain');
   };
+  const doImportBookmarks = async (file: File) => {
+    const entries = parseBookmarksHtml(await file.text());
+    const existing = new Set((await listActive()).map((c) => c.source.url));
+    const fresh = entries.filter((e) => !existing.has(e.url));
+    if (!fresh.length) { showToast(t.importEmpty); return; }
+    // Older links keep older timestamps so the timeline reads in bookmark order.
+    const base = Date.now() - fresh.length * 1000;
+    const clips = fresh.map((e, i) => bookmarkToClip(e, base + i * 1000));
+    const r = await importBundle({ app: 'marklet', version: 2, exportedAt: Date.now(), clips });
+    showToast(fmt(t.importDone, { a: r.added, b: r.updated }));
+    onChanged();
+  };
   const doImport = async (file: File) => {
     const bundle = parseBundle(await file.text());
     if (!bundle) { showToast(t.importInvalid); return; }
@@ -617,6 +633,9 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
         <button className="btn" onClick={() => fileRef.current?.click()}>{t.importJson}</button>
         <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }}
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ''; }} />
+        <button className="btn" onClick={() => bookmarkRef.current?.click()}>{t.importBookmarks}</button>
+        <input ref={bookmarkRef} type="file" accept=".html,.htm,text/html" style={{ display: 'none' }}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) void doImportBookmarks(f); e.target.value = ''; }} />
       </div>
       <p className="settings-note">
         {t.privacyNote} · Marklet v{chrome.runtime.getManifest().version} ·{' '}
