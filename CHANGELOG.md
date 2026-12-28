@@ -2,6 +2,13 @@
 
 All notable changes to Marklet. Versions follow the extension's own numbering; pre-1.0 releases may break storage compatibility only through the migrations described here.
 
+## Unreleased
+
+### Added
+
+- **Pinning.** A card can be pinned from its action row. Pinned cards form the first group of the workbench timeline, come first in the wall, and take the daily recall's slots before the random draw fills the rest. The pin travels with the card through export, import and sync.
+- **Bookmark folders become collections.** Importing a bookmark file now files each link into a collection named after its innermost folder, reusing a collection that already carries that name, instead of writing the folder as a tag.
+
 ## 0.9.1 — 2026-12-28
 
 ### Added

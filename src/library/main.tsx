@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Clip, Collection, SyncSettings, SyncStatus, SyncHistoryEntry, SnapshotMeta, RestoreRecord } from '../lib/types';
 import {
-  listActive, listTrash, softDelete, restoreClip, updateClip,
+  listActive, listTrash, softDelete, restoreClip, updateClip, setPinned,
   softDeleteMany, restoreMany, mergeClips, undoMerge,
   exportBundle, importBundle, purgeOldTrash, TRASH_RETENTION_DAYS,
   deleteClipForever, emptyTrash as purgeAllTrash,
@@ -195,6 +195,9 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
           )}
           {clip.note && <div className="clip-note">{markHits(clip.note, query)}</div>}
           <ClipMeta clip={clip} t={t} />
+          {clip.pinnedAt && !trash && (
+            <div className="clip-meta"><span className="tag-chip active">{t.pinned}</span></div>
+          )}
           {collectionName && (
             <div className="clip-meta"><span className="tag-chip active">{collectionName}</span></div>
           )}
@@ -218,6 +221,9 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
             <>
               <button className="btn btn-sm" onClick={() => { resetDraft(); setEditing(true); }}>{t.edit}</button>
               <button className="btn btn-sm" onClick={copy}>{t.copyMarkdown}</button>
+              <button className="btn btn-sm" onClick={async () => { await setPinned(clip.id, !clip.pinnedAt); onChanged(); }}>
+                {clip.pinnedAt ? t.unpin : t.pin}
+              </button>
               <select className="btn btn-sm" value={clip.collectionId ?? ''}
                 title={t.moveTo}
                 onChange={async (e) => {
@@ -457,12 +463,26 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
   };
   const doImportBookmarks = async (file: File) => {
     const entries = parseBookmarksHtml(await file.text());
-    const existing = new Set((await listActive()).map((c) => c.source.url));
+    const active = await listActive();
+    const existing = new Set(active.map((c) => c.source.url));
     const fresh = entries.filter((e) => !existing.has(e.url));
     if (!fresh.length) { showToast(t.importEmpty); return; }
+    // A bookmark folder is a collection; reuse one that already carries the name.
+    const byName = new Map((await listCollections()).map((c) => [c.name, c.id] as const));
+    const collectionFor = async (name?: string) => {
+      if (!name) return undefined;
+      const hit = byName.get(name);
+      if (hit) return hit;
+      const created = await createCollection(name);
+      byName.set(name, created.id);
+      return created.id;
+    };
     // Older links keep older timestamps so the timeline reads in bookmark order.
     const base = Date.now() - fresh.length * 1000;
-    const clips = fresh.map((e, i) => bookmarkToClip(e, base + i * 1000));
+    const clips: Clip[] = [];
+    for (const [i, e] of fresh.entries()) {
+      clips.push(bookmarkToClip(e, base + i * 1000, await collectionFor(e.folder)));
+    }
     const r = await importBundle({ app: 'marklet', version: 2, exportedAt: Date.now(), clips });
     showToast(fmt(t.importDone, { a: r.added, b: r.updated }));
     onChanged();
@@ -1136,13 +1156,22 @@ function Library() {
   const grouped = useMemo(() => {
     if (query.trim() || view !== 'workbench') return null;
     const map = new Map<string, { label: string; clips: Clip[] }>();
+    const pinned: Clip[] = [];
     for (const c of shown) {
+      if (c.pinnedAt) { pinned.push(c); continue; }
       const key = dateLabel(c.createdAt);
       if (!map.has(key)) map.set(key, { label: dateHeading(c.createdAt, t.today, t.yesterday), clips: [] });
       map.get(key)!.clips.push(c);
     }
-    return [...map.entries()];
-  }, [shown, query, view]);
+    const entries: [string, { label: string; clips: Clip[] }][] = [...map.entries()];
+    return pinned.length ? [['__pinned__', { label: t.pinnedGroup, clips: pinned }] as [string, { label: string; clips: Clip[] }], ...entries] : entries;
+  }, [shown, query, view, t]);
+
+  // The wall has no headings, so pinned cards simply come first.
+  const wallOrder = useMemo(() => {
+    const pinned = shown.filter((c) => c.pinnedAt);
+    return pinned.length ? [...pinned, ...shown.filter((c) => !c.pinnedAt)] : shown;
+  }, [shown]);
 
   const revisitPool = useMemo(
     () => clips.filter((c) => c.createdAt < Date.now() - 7 * 86400000),
@@ -1332,7 +1361,7 @@ function Library() {
             )}
             {!loading && !loadError && shown.length > 0 && view === 'wall' && (
               <div className="wall">
-                {shown.map((c) => (
+                {wallOrder.map((c) => (
                   <ClipCard key={c.id} clip={c} {...cardProps}
                     selecting={selecting} selected={selected.has(c.id)} onToggleSelect={() => toggleSelect(c.id)} />
                 ))}

@@ -125,14 +125,20 @@ describe('parseBookmarksHtml', () => {
     expect(parseBookmarksHtml('<DL><p></DL><p>')).toEqual([]);
   });
 
-  it('turns a bookmark into a page card that carries the folder as a tag', () => {
-    const card = bookmarkToClip({ url: 'https://example.com/a', title: 'A', folder: '设计' }, 1700000000000);
+  it('turns a bookmark into a page card filed under the folder collection', () => {
+    const card = bookmarkToClip({ url: 'https://example.com/a', title: 'A', folder: '设计' }, 1700000000000, 'col-1');
     expect(card.kind).toBe('page');
     expect(card.quote).toBe('');
-    expect(card.tags).toEqual(['设计']);
+    expect(card.tags).toEqual([]);
+    expect(card.collectionId).toBe('col-1');
     expect(card.source).toEqual({ url: 'https://example.com/a', title: 'A' });
     expect(card.createdAt).toBe(1700000000000);
-    expect(bookmarkToClip({ url: 'https://x.test/', title: 'X' }).tags).toEqual([]);
+  });
+
+  it('leaves the collection unset when a link sits outside any folder', () => {
+    const card = bookmarkToClip({ url: 'https://x.test/', title: 'X' });
+    expect(card.collectionId).toBeUndefined();
+    expect(card.tags).toEqual([]);
   });
 });
 
@@ -335,6 +341,18 @@ describe('dailyPick', () => {
   });
   it('small pool returns all', () => {
     expect(dailyPick(clips.slice(0, 2), 3, 1)).toHaveLength(2);
+  });
+  it('pinned cards take the first slots', () => {
+    const pinned = clips.map((c, i) => (i === 4 || i === 7 ? { ...c, pinnedAt: 2000 } : c));
+    const got = dailyPick(pinned, 2, 42).map((c) => c.id).sort();
+    expect(got).toEqual(['4', '7']);
+  });
+  it('pinned cards fill what is left when there are fewer than the count', () => {
+    const pinned = clips.map((c, i) => (i === 2 ? { ...c, pinnedAt: 2000 } : c));
+    const got = dailyPick(pinned, 3, 42);
+    expect(got).toHaveLength(3);
+    expect(got[0].id).toBe('2');
+    expect(new Set(got.map((c) => c.id)).size).toBe(3);
   });
 });
 

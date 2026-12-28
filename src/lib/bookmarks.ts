@@ -71,14 +71,19 @@ export function parseBookmarksHtml(html: string): BookmarkEntry[] {
   return entries;
 }
 
-/** A bookmark has no quote; the card stands for the page, not for a sentence. */
-export function bookmarkToClip(entry: BookmarkEntry, createdAt = Date.now()): Clip {
+/**
+ * A bookmark has no quote; the card stands for the page, not for a sentence.
+ * Its folder becomes a collection, which is what a folder is: one place where
+ * links are kept together.
+ */
+export function bookmarkToClip(entry: BookmarkEntry, createdAt = Date.now(), collectionId?: string): Clip {
   return {
     id: newId(),
     kind: 'page',
     quote: '',
     note: '',
-    tags: entry.folder ? [entry.folder] : [],
+    tags: [],
+    ...(collectionId ? { collectionId } : {}),
     source: { url: entry.url, title: entry.title },
     createdAt,
     updatedAt: createdAt,

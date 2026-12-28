@@ -21,7 +21,7 @@ There is no account, no Marklet server and no telemetry; clipped content stays i
 - Clip a whole page (article extraction) or a single image, with its alt text and source page.
 - Offline full-text search over the library, including Chinese text via CJK bigram tokenization. Roughly 140 ms over 10,000 cards on a laptop.
 - Library with a day-grouped timeline and a card wall, collections, tags, filters and bulk actions. Deleted cards stay in the trash for 30 days.
-- Daily recall: three older cards per day, chosen deterministically and spaced by review history.
+- Daily recall: three older cards per day, chosen deterministically and spaced by review history. Pinned cards take the slots first.
 - Export to Markdown or JSON, and citations in GB/T 7714-2015 and APA 7.
 - Optional WebDAV sync with conflict review, daily snapshots and one-step undo.
 - English and Simplified Chinese UI.
@@ -78,7 +78,8 @@ Then load `dist/` as an unpacked extension. Re-run `npm run build` after changin
 | `Esc` | Close the overlay, then clear selection, query and filters |
 | Popup → *Today's recall* | Open the three cards picked for today |
 | Library → select one card → *Export Markdown* | One `.md` file with YAML front matter, ready for a vault; several cards export as one digest |
-| Settings → *Import bookmarks (HTML)* | Read a browser's exported bookmark file; each link becomes a page card, its folder becomes the tag, links already in the library are skipped |
+| Settings → *Import bookmarks (HTML)* | Read a browser's exported bookmark file; each link becomes a page card, its innermost folder becomes a collection, links already in the library are skipped |
+| Card → *Pin* | Keep a card at the top of the timeline and in the wall; pinned cards also feed the daily recall first |
 | Card → *Copy as Markdown* | The same front-matter text as the single-card export, on the clipboard |
 | Settings → *Export card folder (ZIP)* | Every card as its own `.md` with the same front matter, in one archive |
 

@@ -123,6 +123,16 @@ export async function listCollections(): Promise<Collection[]> {
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
+export async function setPinned(id: string, pinned: boolean): Promise<void> {
+  const clip = await db.clips.get(id);
+  if (!clip) return;
+  const next: Clip = { ...clip, updatedAt: Date.now() };
+  if (pinned) next.pinnedAt = Date.now();
+  else delete next.pinnedAt;
+  await db.clips.put(next);
+  notifyDataChanged();
+}
+
 export async function createCollection(name: string): Promise<Collection> {
   const now = Date.now();
   const c: Collection = { id: newId(), name: name.trim(), createdAt: now, updatedAt: now };
@@ -306,12 +316,19 @@ export function dailyPick(clips: Clip[], count: number, seed: number): Clip[] {
     s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
     return ((s >>> 0) % 10000) / 10000;
   };
-  const arr = [...clips];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr.slice(0, count);
+  const shuffle = (arr: Clip[]) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+  // A pinned card is a deliberate "keep this around", so it earns its slot
+  // before the day's random draw fills the rest.
+  const pinned = shuffle(clips.filter((c) => c.pinnedAt));
+  if (pinned.length >= count) return pinned.slice(0, count);
+  const rest = shuffle(clips.filter((c) => !c.pinnedAt));
+  return [...pinned, ...rest.slice(0, count - pinned.length)];
 }
 
 export function daySeed(offset = 0): number {
