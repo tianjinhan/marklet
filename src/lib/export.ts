@@ -80,10 +80,10 @@ export function clipToMarkdown(c: Clip): string {
   return body.join('\n');
 }
 
-/** A filename a vault will accept: no path separators, no reserved characters. */
+/** A filename a vault will accept: no path separators, no reserved or control characters. */
 export function markdownFilenameFor(c: Clip): string {
   const raw = (c.source.title || c.source.url || 'clip')
-    .replace(/[\\/:*?"<>|#^[\]{}]/g, ' ')
+    .replace(/[\\/:*?"<>|#^[\]{}\x00-\x1f\x7f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 48)
@@ -91,17 +91,21 @@ export function markdownFilenameFor(c: Clip): string {
   return `${timestamp(c.createdAt, false)}-${raw || 'clip'}.md`;
 }
 
-/** One file per card, newest first, with duplicate titles disambiguated. */
-export function clipsToMarkdownFiles(clips: Clip[]): { name: string; content: string }[] {
-  const seen = new Map<string, number>();
+/** One file per card, newest first, with collision-free case-insensitive filenames. */
+export function clipsToMarkdownFiles(clips: Clip[]): { name: string; content: string; mtime: number }[] {
+  const used = new Set<string>();
   return [...clips]
     .sort((a, b) => b.createdAt - a.createdAt)
     .map((c) => {
       const base = markdownFilenameFor(c);
-      const count = seen.get(base) ?? 0;
-      seen.set(base, count + 1);
-      const name = count === 0 ? base : base.replace(/\.md$/, `-${count + 1}.md`);
-      return { name, content: clipToMarkdown(c) };
+      let name = base;
+      let suffix = 2;
+      while (used.has(name.toLowerCase())) {
+        name = base.replace(/\.md$/, `-${suffix}.md`);
+        suffix += 1;
+      }
+      used.add(name.toLowerCase());
+      return { name, content: clipToMarkdown(c), mtime: c.createdAt };
     });
 }
 
