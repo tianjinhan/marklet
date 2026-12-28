@@ -1,8 +1,6 @@
 # Roadmap
 
-Last updated 2026-12-27, at v0.9.0.
-
-Marklet is one maintainer plus a growing set of contributors, working in evenings. That shapes the roadmap more than any feature wish: the list is short, ordered by trust rather than novelty, and things leave it when nobody needs them.
+This roadmap is reviewed at each release. It stays short on purpose: reliability work outranks new capability, and an item leaves the list when nobody needs it.
 
 ## Principles
 
@@ -20,13 +18,11 @@ Shipped: capture-first clips, persistent highlights, CJK-aware search, collectio
 1.0 is not a feature release. It is "a stranger can install this and trust it":
 
 - [ ] **Public repository and first GitHub Release** with an installable zip.
-- [ ] **Store listing assets**: 5 screenshots at 1280×800 (Chinese and English sets), a 440×280 Edge promo tile, and listing copy structured as *what it is / three situations / why local-first / how sync works*.
-- [ ] **Public privacy policy at a stable URL** (the store requires a reachable page, not a Markdown file in a repo).
+- [ ] **Screenshots** at 1280×800, Chinese and English sets, used in the README and in any future listing.
+- [ ] **Public privacy policy at a stable URL**, so a link in the README or a listing points at a readable page rather than a file in the repository.
 - [ ] **Permission justification** for `storage`, `contextMenus`, `alarms`, the `<all_urls>` content script and the optional host permission — written for a reviewer, with a short screen recording of the sync grant flow.
 - [ ] **Quality gate**: clipping succeeds on 10 representative sites (WeChat articles, Zhihu, Xiaohongshu, Bilibili columns, Medium, Wikipedia, GitHub READMEs, BBC Chinese, sspai, Douban) at ≥95%; 10k cards search under 100 ms; first paint of the library under 1 s.
-- [ ] **Edge Add-ons submission first** (free registration), then Chrome Web Store once the first round of feedback is fixed.
-
-Store review is where most first submissions die, and the two usual causes are permission scope and a missing privacy URL. Both are on this list on purpose.
+- [ ] **Store submission, optional.** Not planned. Loading the unpacked build from a release is the supported install path; publishing is a decision for later, and it would start with a permission review and the privacy URL above.
 
 ## After 1.0
 

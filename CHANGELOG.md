@@ -16,7 +16,7 @@ All notable changes to Marklet. Versions follow the extension's own numbering; p
 
 ## 0.9.0 — 2026-12-05
 
-**"Trust."** Sync goes from "it runs" to "I am willing to hand it my data." No new capture surface; this release is about the security boundaries, explainability and recoverability of sync.
+This release covers the security boundaries, explainability and recoverability of sync. No new capture surface was added.
 
 ### Added
 
@@ -55,7 +55,7 @@ This layer solves "the password appears in plaintext in a storage export, DevToo
 
 ## 0.8.0 — 2026-12-05
 
-**"Library."** The card list becomes something you can organise, batch-process, deduplicate and trace. Capture is untouched; the attention moves to what happens after saving.
+The card list becomes something that can be organised, batch-processed, deduplicated and traced. Capture is untouched; the attention moves to what happens after saving.
 
 ### Added
 
