@@ -11,9 +11,10 @@ export function normalizeUrl(raw: string): string {
     });
     u.search = '';
     for (const [k, v] of keep) u.searchParams.append(k, v);
-    // trailing slash on empty path is irrelevant
-    if (u.pathname === '/') u.pathname = '';
-    return u.toString().replace(/\/$/, '');
+    // A trailing slash can distinguish a non-root resource; only collapse the
+    // otherwise-equivalent root URL.
+    if (u.pathname === '/') return `${u.origin}${u.search}`;
+    return u.toString();
   } catch {
     return raw;
   }

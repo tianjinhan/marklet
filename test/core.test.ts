@@ -199,6 +199,10 @@ describe('normalizeUrl', () => {
   it('root slash normalization', () => {
     expect(normalizeUrl('https://a.com/')).toBe('https://a.com');
   });
+  it('preserves trailing slashes on non-root paths', () => {
+    expect(normalizeUrl('https://a.com/post/')).toBe('https://a.com/post/');
+    expect(normalizeUrl('https://a.com/post/?id=3')).toBe('https://a.com/post/?id=3');
+  });
 });
 
 describe('normalizePageUrl', () => {
