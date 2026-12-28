@@ -4,7 +4,7 @@
 
 A local-first web clipper and highlighter for Chrome and Edge. It saves selections, pages and images to the browser, and re-applies your highlights when you come back to a page.
 
-![version](https://img.shields.io/badge/version-0.9.1-2f6f4e)
+![version](https://img.shields.io/badge/version-0.9.2-2f6f4e)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![manifest](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-4285F4)
