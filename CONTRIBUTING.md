@@ -40,13 +40,12 @@ Keep formatting consistent with the file you are editing (2 spaces, single quote
 
 ## Writing
 
-Documentation, commit messages, pull request descriptions and issue reports describe the software and the change, not the conversation that produced it.
+Documentation and commit messages describe the software, not the discussion behind it.
 
-- **Write in the present tense about what the code does.** "The anchor stores the quote plus its context", not "we changed the anchor so that it now stores…".
-- **Do not attribute a change to a person.** Record *why* in the commit message ("a second trigger raced the first", "the offset shifted after highlighting"), not who asked for it.
-- **No first-person narration in repository files.** "I", "we", "my", "our" belong in a conversation; a README, changelog or roadmap states facts that a stranger can verify.
-- **English is the source language** for code comments and repository documentation; `README.zh-CN.md` is a hand-written Chinese edition, not a machine translation, and must stay in step with the English one.
-- **Keep release notes and review comments about the code.** A review comment explains what to change and why; it does not thank anyone or summarise the discussion.
+- **Present tense, about what the code does.** "The anchor stores the quote plus its context", not "we changed the anchor so that it now stores…".
+- **Put the reason in the change, not in a name.** A commit message says what was wrong ("a second trigger raced the first"), not who reported it.
+- **No first person in repository files.** A README, changelog or roadmap states facts a stranger can verify; "I", "we", "my" belong in conversation.
+- **Release notes and review comments are about the code.** They say what changed and what to change; they do not thank anyone or summarise a discussion.
 
 ## Commits and branches
 
