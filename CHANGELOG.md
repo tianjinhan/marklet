@@ -2,7 +2,7 @@
 
 All notable changes to Marklet. Versions follow the extension's own numbering; pre-1.0 releases may break storage compatibility only through the migrations described here.
 
-## Unreleased
+## 0.9.1 — 2026-12-28
 
 ### Added
 
