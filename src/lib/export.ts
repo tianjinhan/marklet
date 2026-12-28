@@ -34,6 +34,63 @@ export function clipsToMarkdown(clips: Clip[]): string {
   return lines.join('\n');
 }
 
+function timestamp(ts: number, withTime: boolean): string {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, '0');
+  const day = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return withTime ? `${day} ${p(d.getHours())}:${p(d.getMinutes())}` : day;
+}
+
+/** Keep a YAML scalar on one line and safe to quote. */
+function yamlString(value: string): string {
+  return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ')}"`;
+}
+
+/**
+ * Front matter for a single card, in the shape vault tools (Obsidian, Logseq)
+ * index: `tags` as a block list, dates as `YYYY-MM-DD`, nothing invented when a
+ * field is unknown. One card per file is what those tools actually read; the
+ * concatenated export stays for backups and printing.
+ */
+export function clipFrontmatter(c: Clip): string {
+  const lines: string[] = ['---', `title: ${yamlString(c.source.title || c.source.url)}`, `url: ${yamlString(c.source.url)}`];
+  if (c.source.pageUrl && c.source.pageUrl !== c.source.url) lines.push(`page: ${yamlString(c.source.pageUrl)}`);
+  if (c.source.siteName) lines.push(`site: ${yamlString(c.source.siteName)}`);
+  if (c.source.author) lines.push(`author: ${yamlString(c.source.author)}`);
+  if (c.source.publishedAt) lines.push(`published: ${timestamp(c.source.publishedAt, false)}`);
+  lines.push(`clipped: ${timestamp(c.createdAt, true)}`);
+  lines.push(`kind: ${c.kind}`);
+  if (c.kind === 'image' && c.imageUrl) lines.push(`image: ${yamlString(c.imageUrl)}`);
+  if (c.tags.length) {
+    lines.push('tags:');
+    for (const tag of c.tags) lines.push(`  - ${yamlString(tag)}`);
+  }
+  lines.push('---', '');
+  return lines.join('\n');
+}
+
+/** One card as a standalone Markdown file. */
+export function clipToMarkdown(c: Clip): string {
+  const body: string[] = [clipFrontmatter(c)];
+  body.push(c.quote.split('\n').map((l) => `> ${l}`).join('\n'), '');
+  if (c.kind === 'image' && c.imageUrl) body.push(`![](${c.imageUrl})`, '');
+  if (c.note) body.push(c.note, '');
+  if (c.kind === 'page' && c.pageContent) body.push(c.pageContent.slice(0, 20000), '');
+  body.push(`[${c.source.title || c.source.url}](${c.source.url})`, '');
+  return body.join('\n');
+}
+
+/** A filename a vault will accept: no path separators, no reserved characters. */
+export function markdownFilenameFor(c: Clip): string {
+  const raw = (c.source.title || c.source.url || 'clip')
+    .replace(/[\\/:*?"<>|#^[\]{}]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 48)
+    .replace(/[.\s]+$/, '');
+  return `${timestamp(c.createdAt, false)}-${raw || 'clip'}.md`;
+}
+
 export function downloadText(filename: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
