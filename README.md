@@ -10,7 +10,7 @@ A local-first web clipper and highlighter for Chrome and Edge. It saves selectio
 ![chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-4285F4)
 [![CI](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg)](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml)
 
-No account, no Marklet server, no telemetry. Everything you clip stays in the browser's IndexedDB. Sync is optional and writes to a WebDAV server you already have.
+There is no account, no Marklet server and no telemetry; clipped content stays in the browser's IndexedDB. Sync is optional and writes to a WebDAV server you already have.
 
 ## What it does
 
@@ -23,19 +23,6 @@ No account, no Marklet server, no telemetry. Everything you clip stays in the br
 - Export to Markdown or JSON, and citations in GB/T 7714-2015 and APA 7.
 - Optional WebDAV sync with conflict review, daily snapshots and one-step undo.
 - English and Simplified Chinese UI.
-
-## Compared with other tools
-
-| | Highlight re-applied on the page | Account required | Where it syncs | Price |
-| --- | --- | --- | --- | --- |
-| **Marklet** | Yes | None | WebDAV you own | Free, MIT |
-| Glasp | Yes | Yes | Vendor cloud | Free / Pro around $15 per month |
-| Hypothesis | Yes | Yes (free tier) | Vendor cloud, groups | Free; paid plans for institutions |
-| Readwise Reader | Yes | Yes | Vendor cloud, plus export | From around $8 per month |
-| Obsidian Web Clipper | No — writes Markdown into a vault | None | Obsidian Sync or your own setup | Free |
-| Raindrop.io | Yes | Yes | Vendor cloud | Free / Pro |
-
-Two caveats on that table. Rows come from each product's public description as of December 2026, so they drift; treat them as a starting point for your own comparison. And Marklet is not ahead on every axis: Readwise is better at review workflows, Glasp at export and sharing, Hypothesis at collaborative annotation.
 
 ## Limitations
 
@@ -103,7 +90,7 @@ To set it up, go to **Settings → Sync (WebDAV)**, enter the server URL, your a
 
 Servers known to work: Nextcloud (`https://host/remote.php/dav/files/<user>/`), Synology, Nutstore, Alist, and self-hosted WebDAV over plain `http://` on a LAN.
 
-What the sync layer does beyond uploading a file:
+How the sync layer behaves:
 
 - **One run at a time.** A Web Locks mutex makes a second trigger return `busy` instead of racing the first.
 - **Conflicts are queued, not overwritten.** When both devices changed the same card or collection, you choose keep local, keep cloud or keep both. Card and collection queues are capped and reviewed separately.
