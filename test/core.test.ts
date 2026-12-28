@@ -177,11 +177,11 @@ describe('single card markdown', () => {
 
   it('builds a filename a vault accepts', () => {
     const c = clip('5', 'q');
-    c.source.title = 'A/B: test? <draft>';
+    c.source.title = 'A/B: test?\n<draft>\x00!';
     c.createdAt = new Date(2026, 11, 28).getTime();
     const name = markdownFilenameFor(c);
-    expect(name).toBe('2026-12-28-A B test draft.md');
-    expect(name).not.toMatch(/[\\/:*?"<>|]/);
+    expect(name).toBe('2026-12-28-A B test draft !.md');
+    expect(name).not.toMatch(/[\\/:*?"<>|\x00-\x1f]/);
   });
 
   it('falls back to a placeholder when the title is empty', () => {
@@ -365,6 +365,26 @@ describe('zip packaging', () => {
   it('handles an empty archive without inventing entries', () => {
     expect(readZip(createZip([]))).toEqual([]);
   });
+
+  it('clamps pre-1980 timestamps and preserves per-entry mtime', () => {
+    const early = createZip([{ name: 'old.md', content: 'x', mtime: Date.UTC(1970, 0, 1) }]);
+    const view = new DataView(early.buffer);
+    expect(view.getUint16(10, true)).toBe(0);
+    expect(view.getUint16(12, true)).toBe((1 << 5) | 1);
+
+    const ts1 = new Date(2024, 2, 10, 14, 20, 0).getTime();
+    const ts2 = new Date(2026, 11, 28, 9, 30, 0).getTime();
+    const zip = createZip([
+      { name: 'a.md', content: 'a', mtime: ts1 },
+      { name: 'b.md', content: 'b', mtime: ts2 },
+    ]);
+    const zv = new DataView(zip.buffer);
+    const localDate1 = zv.getUint16(12, true);
+    const secondLocal = 30 + 4 + 1;
+    const localDate2 = zv.getUint16(secondLocal + 12, true);
+    expect(localDate1).toBe(((2024 - 1980) << 9) | (3 << 5) | 10);
+    expect(localDate2).toBe(((2026 - 1980) << 9) | (12 << 5) | 28);
+  });
 });
 
 describe('one file per card', () => {
@@ -379,5 +399,22 @@ describe('one file per card', () => {
     expect(files.map((f) => f.name)).toEqual(['2026-12-28-Same title.md', '2026-12-28-Same title-2.md']);
     expect(new Set(files.map((f) => f.name)).size).toBe(2);
     for (const f of files) expect(f.content.startsWith('---\n')).toBe(true);
+  });
+
+  it('avoids collisions with literal -2 titles and case variants', () => {
+    const day = new Date(2026, 11, 28).getTime();
+    const c1 = clip('1', 'q1'); c1.source.title = 'Foo'; c1.createdAt = day + 3;
+    const c2 = clip('2', 'q2'); c2.source.title = 'Foo'; c2.createdAt = day + 2;
+    const c3 = clip('3', 'q3'); c3.source.title = 'Foo-2'; c3.createdAt = day + 1;
+    const c4 = clip('4', 'q4'); c4.source.title = 'foo'; c4.createdAt = day;
+    const files = clipsToMarkdownFiles([c4, c2, c3, c1]);
+    expect(files.map((f) => f.name)).toEqual([
+      '2026-12-28-Foo.md',
+      '2026-12-28-Foo-2.md',
+      '2026-12-28-Foo-2-2.md',
+      '2026-12-28-foo-3.md',
+    ]);
+    expect(new Set(files.map((f) => f.name.toLowerCase())).size).toBe(4);
+    expect(files.map((f) => f.mtime)).toEqual([day + 3, day + 2, day + 1, day]);
   });
 });
