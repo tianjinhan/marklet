@@ -91,13 +91,25 @@ Pull requests from outside forks are welcome, with two rules of their own:
 
 Maintainers only. The flow is:
 
-1. Bump the version in `static/manifest.json`, `package.json` and `package-lock.json`.
-2. Add a section to `CHANGELOG.md` under the new version, newest first.
-3. `npm run verify`, then commit `chore(release): vX.Y.Z`.
-4. `git tag -a vX.Y.Z -m "Marklet vX.Y.Z" && git push origin main --tags`.
-5. The release workflow builds and attaches `marklet-vX.Y.Z.zip` to a **draft** release. Inspect the zip (manifest, five bundles, `_locales`, icons) and publish.
+1. Bump the version in `static/manifest.json`, `package.json`, `package-lock.json` (two places) and the version badge in both READMEs.
+2. Rename the `CHANGELOG.md` heading from `Unreleased` to `## X.Y.Z — YYYY-MM-DD`.
+3. `npm run verify`, then commit `chore(release): X.Y.Z` and merge it through a pull request like any other change.
+4. `git tag -a vX.Y.Z -m "Marklet vX.Y.Z" && git push origin vX.Y.Z`.
+5. Build and pack: `npm run build`, then `cd dist && zip -rX ../marklet-vX.Y.Z.zip . -x ".*" -x "__MACOSX/*"`.
+6. `gh release create vX.Y.Z marklet-vX.Y.Z.zip --title "vX.Y.Z" --notes "..."` with the install steps, the changes and a compare link. Check the uploaded size against the file on disk.
 
-Never hand-zip a build. Store submissions must use the artifact the workflow produced, so users get the same bytes the tests ran against.
+There is no release workflow: the zip is packed on the maintainer's machine, and whoever packs it checks that it holds the manifest, the bundles, `_locales` and the icons before publishing.
+
+## Preview screenshots
+
+The two pictures in the README are rendered from the extension's own stylesheet, not drawn by hand:
+
+```bash
+node scripts/screenshots.mjs               # writes docs/images/library.png and docs/images/card-wall.png
+CHROME_PATH=/path/to/chrome node scripts/screenshots.mjs
+```
+
+The script needs a local Chrome; it loads `static/style.css`, writes the sample markup to a temp file and screenshots it at 1280×900 with a 2× scale factor. If you change a card, the toolbar or the filter row in `style.css`, re-run it so the pictures do not drift from the interface. Sample cards are illustrative — no real library is read.
 
 ## Maintainer checklist (when someone new joins)
 

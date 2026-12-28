@@ -10,7 +10,9 @@ A local-first web clipper and highlighter for Chrome and Edge. It saves selectio
 ![chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-4285F4)
 [![CI](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg)](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml)
 
-![The library: a day-grouped timeline, the search box with a tag filter, and a page card that stands for a bookmark](docs/images/library.png)
+![The library: the pinned group on top, a selection with its tag, collection and pin actions, and a page card whose body hit links back to the sentence](docs/images/library.png)
+
+*Pinned cards sit in their own group; the selection bar tags, files and pins in one step; a page card's body hit opens at the sentence it matched. Sample content is illustrative.*
 
 There is no account, no Marklet server and no telemetry; clipped content stays in the browser's IndexedDB. Sync is optional and writes to a WebDAV server you already have.
 
@@ -26,7 +28,9 @@ There is no account, no Marklet server and no telemetry; clipped content stays i
 - Optional WebDAV sync with conflict review, daily snapshots and one-step undo.
 - English and Simplified Chinese UI.
 
-![The same cards in the wall view](docs/images/card-wall.png)
+![The same cards in the wall view, with one card's action row open on hover](docs/images/card-wall.png)
+
+*The wall keeps the pinned card first; the action row appears on hover.*
 
 ## Limitations
 
