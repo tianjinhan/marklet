@@ -86,3 +86,22 @@ This document describes how Marklet's WebDAV sync actually behaves, and which si
 - No remote snapshot browser and no restore-from-cloud.
 - No "keep both" for collections.
 - No user-passphrase vault; current encryption only solves plaintext at rest.
+
+## 10. WebDAV compatibility matrix
+
+What `src/lib/sync.ts` sends on the wire:
+
+- **Auth**: HTTP Basic (`Authorization: Basic <base64(user:pass)>`, UTF-8 encoded).
+- **URL & paths**: Accepts `http://` and `https://` (missing scheme defaults to `https://`), strips trailing slashes, percent-encodes each folder segment with `encodeURIComponent`, and rejects `.` / `..`.
+- **Folder check/create**: Sends `PROPFIND` with `Depth: 0` per segment (expects `200`, `207`, or `404`); on `404`, sends `MKCOL` (expects `200`, `201`, `204`, or `405`).
+- **Read / write**: `GET` on `<base>/<folder>/marklet-backup.json` (`404` or empty body means no remote bundle yet); single non-chunked `PUT` with `Content-Type: application/json; charset=utf-8` (expects `200`, `201`, or `204`). No ETag/`If-Match` locking or chunked upload.
+- **TLS**: Requests go through `fetch()` in the extension service worker; untrusted self-signed certificates fail with `SyncError('network')` unless trusted by the OS/browser.
+
+No live servers were available when this table was added, so every row below is marked **not tested** rather than guessed. When reporting a real test, update the row with the exact server version, result (`yes` / `partial` / `no`), and observed quirks (and link an issue or note for any `partial` row).
+
+| Server | Version tested | Works | Quirks & notes |
+| --- | --- | --- | --- |
+| Nextcloud | Not tested | Not tested | URL format is typically `https://host/remote.php/dav/files/<user>/`; use an app password when 2FA is enabled. Needs live check for `PROPFIND` `Depth: 0`, `MKCOL`, and `PUT` status codes. |
+| 坚果云 / Nutstore | Not tested | Not tested | Requires an app password created under Account → Security instead of your login password. Needs live check for rate limits, `PROPFIND` `Depth: 0`, and nested `MKCOL` creation. |
+| Synology WebDAV Server | Not tested | Not tested | Needs live check for custom HTTP/HTTPS ports, path prefix handling, and `MKCOL` behavior. Self-signed DSM certificates must be trusted by the OS/browser or `fetch()` fails as `network`. |
+| `rclone serve webdav` | Not tested | Not tested | `rclone` was not installed when this table was added. Needs live check against `PROPFIND` `Depth: 0`, `MKCOL` (including `405` on existing dir), `GET` on missing file (`404`), and `PUT`. |
