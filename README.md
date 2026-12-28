@@ -74,6 +74,7 @@ Then load `dist/` as an unpacked extension. Re-run `npm run build` after changin
 | `Esc` | Close the overlay, then clear selection, query and filters |
 | Popup → *Today's recall* | Open the three cards picked for today |
 | Library → select one card → *Export Markdown* | One `.md` file with YAML front matter, ready for a vault; several cards export as one digest |
+| Settings → *Export card folder (ZIP)* | Every card as its own `.md` with the same front matter, in one archive |
 
 ## Sync
 
@@ -131,7 +132,7 @@ Node.js 20 or newer.
 | --- | --- |
 | `npm run build` | Bundle `src/` and copy `static/` into `dist/` |
 | `npm run typecheck` | `tsc --noEmit`, strict |
-| `npm test` | Vitest suites: 87 tests over core, sync, duplicates and snapshots |
+| `npm test` | Vitest suites: 90 tests over core, sync, duplicates, snapshots and packaging |
 | `npm run icons` | Regenerate the PNG icons, pure Node, no dependencies |
 | `npm run verify` | Type-check, test and build; run this before every commit |
 
@@ -148,7 +149,7 @@ src/
 ├─ popup/          # Recent clips, quick search, daily recall
 ├─ library/        # Library and settings pages
 ├─ ui/             # Shared components, theme and i18n hooks
-└─ lib/            # Storage, anchoring, extraction, search, sync, snapshots, export
+└─ lib/            # Storage, anchoring, extraction, search, sync, snapshots, export, zip
 ```
 
 Two decisions worth knowing before touching the code. Content scripts never touch IndexedDB; every read and write goes through the background worker, which keeps a single writer. And highlights use the CSS Custom Highlight API rather than wrapping text in `<mark>`, so the DOM is not modified and anchor offsets stay valid.

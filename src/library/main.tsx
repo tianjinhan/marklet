@@ -17,12 +17,16 @@ import { setSettings } from '../lib/settings';
 import {
   clipToMarkdown,
   clipsToMarkdown,
+  clipsToMarkdownFiles,
+  downloadBytes,
   downloadText,
   bundleFilename,
   markdownFilename,
   markdownFilenameFor,
   parseBundle,
+  vaultFilename,
 } from '../lib/export';
+import { createZip } from '../lib/zip';
 import { clipsToCitations } from '../lib/cite';
 import { seedDemoCards } from '../lib/demo';
 import {
@@ -437,6 +441,11 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
     const clips = await listActive();
     downloadText(markdownFilename(), clipsToMarkdown(clips), 'text/markdown');
   };
+  const doExportVault = async () => {
+    const clips = await listActive();
+    if (!clips.length) return;
+    downloadBytes(vaultFilename(), createZip(clipsToMarkdownFiles(clips)), 'application/zip');
+  };
   const doExportCite = async (style: 'gbt7714' | 'apa') => {
     const clips = await listActive();
     downloadText(`marklet-citations-${style}.txt`, clipsToCitations(clips, style), 'text/plain');
@@ -601,6 +610,7 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
       <div className="card" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button className="btn" onClick={doExportJson}>{t.exportJson}</button>
         <button className="btn" onClick={doExportMd}>{t.exportMd}</button>
+        <button className="btn" onClick={doExportVault}>{t.exportVault}</button>
         <button className="btn" onClick={() => doExportCite('gbt7714')}>{t.exportCiteGbt}</button>
         <button className="btn" onClick={() => doExportCite('apa')}>{t.exportCiteApa}</button>
         <button className="btn" onClick={() => fileRef.current?.click()}>{t.importJson}</button>

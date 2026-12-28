@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { tokenize, SearchIndex } from '../src/lib/search';
 import { normalizePageUrl, normalizeUrl, textFragmentUrl, siteNameOf } from '../src/lib/url';
-import { clipToMarkdown, clipsToMarkdown, markdownFilenameFor, parseBundle } from '../src/lib/export';
+import { clipToMarkdown, clipsToMarkdown, clipsToMarkdownFiles, markdownFilenameFor, parseBundle } from '../src/lib/export';
+import { createZip } from '../src/lib/zip';
 import { resolveAnchor } from '../src/lib/anchor';
 import { dailyPick } from '../src/lib/db';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
@@ -320,5 +321,63 @@ describe('anchor resolution', () => {
       map(text),
     );
     expect(found?.offset).toBe(2);
+  });
+});
+
+/** Read back a stored zip the way a file manager would: EOCD, then the central directory. */
+function readZip(bytes: Uint8Array): { name: string; content: string }[] {
+  const view = new DataView(bytes.buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  expect(eocd).toBeGreaterThanOrEqual(0);
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder();
+  const files: { name: string; content: string }[] = [];
+  for (let i = 0; i < count; i++) {
+    expect(view.getUint32(p, true)).toBe(0x02014b50);
+    const size = view.getUint32(p + 24, true);
+    const nameLen = view.getUint16(p + 28, true);
+    const local = view.getUint32(p + 42, true);
+    const name = decoder.decode(bytes.slice(p + 46, p + 46 + nameLen));
+    expect(view.getUint32(local, true)).toBe(0x04034b50);
+    const dataStart = local + 30 + view.getUint16(local + 26, true);
+    files.push({ name, content: decoder.decode(bytes.slice(dataStart, dataStart + size)) });
+    p += 46 + nameLen;
+  }
+  return files;
+}
+
+describe('zip packaging', () => {
+  it('leaves the archive readable and keeps UTF-8 names', () => {
+    const zip = createZip([
+      { name: '2026-12-28-第一张.md', content: '---\ntitle: "第一张"\n---\n\n> 一句\n' },
+      { name: '2026-12-28-second.md', content: 'plain\n' },
+    ], new Date(2026, 11, 28).getTime());
+    const files = readZip(zip);
+    expect(files.map((f) => f.name)).toEqual(['2026-12-28-第一张.md', '2026-12-28-second.md']);
+    expect(files[0].content).toContain('> 一句');
+    expect(files[1].content).toBe('plain\n');
+  });
+
+  it('handles an empty archive without inventing entries', () => {
+    expect(readZip(createZip([]))).toEqual([]);
+  });
+});
+
+describe('one file per card', () => {
+  it('sorts newest first and disambiguates identical titles', () => {
+    const a = clip('1', 'q1');
+    const b = clip('2', 'q2');
+    a.source.title = 'Same title';
+    b.source.title = 'Same title';
+    a.createdAt = new Date(2026, 11, 28).getTime();
+    b.createdAt = new Date(2026, 11, 28).getTime();
+    const files = clipsToMarkdownFiles([b, a]);
+    expect(files.map((f) => f.name)).toEqual(['2026-12-28-Same title.md', '2026-12-28-Same title-2.md']);
+    expect(new Set(files.map((f) => f.name)).size).toBe(2);
+    for (const f of files) expect(f.content.startsWith('---\n')).toBe(true);
   });
 });
