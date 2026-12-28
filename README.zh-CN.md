@@ -63,6 +63,7 @@ npm run build      # esbuild 输出到 dist/
 | `/` 或 `Ctrl/⌘+F` | 库里聚焦搜索 |
 | `Esc` | 退一层：浮层 → 选区 → 查询 → 筛选 |
 | 扩展弹窗 →「今日回想」 | 三张旧卡，按日期确定，按你的复习历史间隔 |
+| 卡片库 → 选中一张 →「导出 Markdown」 | 一个带 YAML front matter 的 `.md`，直接落进笔记库；选中多张仍导成一个按日期分组的文件 |
 
 卡片库有两种视图：按天分组的**工作台**时间线和**卡片墙**。都能叠加筛选（集、标签、来源，以及全部 / 无笔记 / 近 7 天 / 重复），也支持多选后批量导出或删除。删除先进回收站，30 天后才真正清除。
 
@@ -111,10 +112,12 @@ npm run build      # esbuild 输出到 dist/
 | --- | --- |
 | `npm run build` | 打包 `src/` 并复制 `static/` 到 `dist/` |
 | `npm run typecheck` | `tsc --noEmit`，strict |
-| `npm test` | Vitest 套件，81 个测试：core 38 / sync 28 / duplicates 10 / snapshots 5 |
+| `npm test` | Vitest 套件，87 个测试：core 44 / sync 28 / duplicates 10 / snapshots 5 |
 | `npm run verify` | typecheck + test + build，提交前必跑 |
 
 架构说明和「动代码前该知道的设计决定」见 [README.md](README.md#development)（英文）：content script 不碰 IndexedDB、高亮走 CSS Custom Highlight API 不改 DOM、锚点是 `exact + prefix + suffix + offset`。
+
+锚点怎么存、怎么找回来——文本图、三级采集候选、上下文打分、常数、以及哪些情况本来就救不回来，见 [docs/anchoring.md](docs/anchoring.md)（英文）。
 
 ## 一起做
 

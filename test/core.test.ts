@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { tokenize, SearchIndex } from '../src/lib/search';
 import { normalizePageUrl, normalizeUrl, textFragmentUrl, siteNameOf } from '../src/lib/url';
-import { clipsToMarkdown, parseBundle } from '../src/lib/export';
+import { clipToMarkdown, clipsToMarkdown, markdownFilenameFor, parseBundle } from '../src/lib/export';
 import { resolveAnchor } from '../src/lib/anchor';
 import { dailyPick } from '../src/lib/db';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
@@ -133,6 +133,61 @@ describe('markdown export', () => {
     expect(md).toContain('我的想法');
     expect(md).toContain('https://example.com/a');
     expect(md).toContain('`标签`');
+  });
+});
+
+describe('single card markdown', () => {
+  it('puts front matter first and keeps the quote as a blockquote', () => {
+    const md = clipToMarkdown(clip('1', '一句好话', '我的想法', ['标签', 'reading']));
+    expect(md.startsWith('---\n')).toBe(true);
+    expect(md).toContain('title: "Example"');
+    expect(md).toContain('url: "https://example.com/a"');
+    expect(md).toContain('kind: text');
+    expect(md).toContain('tags:\n  - "标签"\n  - "reading"');
+    expect(md).toContain('> 一句好话');
+    expect(md).toContain('我的想法');
+    // front matter must be closed before the body starts
+    expect(md.indexOf('---\n', 4)).toBeLessThan(md.indexOf('> 一句好话'));
+  });
+
+  it('omits tags and unknown fields instead of writing empty keys', () => {
+    const md = clipToMarkdown(clip('2', 'q'));
+    expect(md).not.toContain('tags:');
+    expect(md).not.toContain('author:');
+    expect(md).not.toContain('published:');
+    expect(md).not.toContain('image:');
+  });
+
+  it('escapes quotes and newlines so the front matter stays valid YAML', () => {
+    const c = clip('3', 'q');
+    c.source.title = 'He said "hi"\nthen left';
+    const md = clipToMarkdown(c);
+    expect(md).toContain('title: "He said \\"hi\\" then left"');
+  });
+
+  it('keeps image and page kinds in their own fields', () => {
+    const img = clip('4', 'shot');
+    img.kind = 'image';
+    img.imageUrl = 'https://a.com/i.png';
+    const md = clipToMarkdown(img);
+    expect(md).toContain('image: "https://a.com/i.png"');
+    expect(md).toContain('![](https://a.com/i.png)');
+  });
+
+  it('builds a filename a vault accepts', () => {
+    const c = clip('5', 'q');
+    c.source.title = 'A/B: test? <draft>';
+    c.createdAt = new Date(2026, 11, 28).getTime();
+    const name = markdownFilenameFor(c);
+    expect(name).toBe('2026-12-28-A B test draft.md');
+    expect(name).not.toMatch(/[\\/:*?"<>|]/);
+  });
+
+  it('falls back to a placeholder when the title is empty', () => {
+    const c = clip('6', 'q');
+    c.source.title = '';
+    c.source.url = '';
+    expect(markdownFilenameFor(c)).toMatch(/^\d{4}-\d{2}-\d{2}-clip\.md$/);
   });
 });
 
