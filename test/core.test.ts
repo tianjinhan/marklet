@@ -8,8 +8,9 @@ import { dailyPick } from '../src/lib/db';
 import { parseBookmarksHtml, bookmarkToClip } from '../src/lib/bookmarks';
 import { mergeTags, parseTagInput, MAX_TAGS } from '../src/lib/tags';
 import { hitSnippetInfo } from '../src/lib/snippet';
+import { countByCollection, orderCollections } from '../src/lib/collections';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
-import type { Clip } from '../src/lib/types';
+import type { Clip, Collection } from '../src/lib/types';
 
 function clip(id: string, quote: string, note = '', tags: string[] = []): Clip {
   return {
@@ -160,6 +161,37 @@ describe('tags', () => {
   it('stops at the cap', () => {
     const many = Array.from({ length: MAX_TAGS + 4 }, (_, i) => `t${i}`);
     expect(mergeTags([], many)).toHaveLength(MAX_TAGS);
+  });
+});
+
+describe('collections', () => {
+  const filed = (id: string, collectionId?: string, deletedAt?: number): Clip => ({
+    ...clip(id, 'q'),
+    ...(collectionId ? { collectionId } : {}),
+    ...(deletedAt ? { deletedAt } : {}),
+  });
+  const col = (id: string, name: string): Collection => ({ id, name, createdAt: 1, updatedAt: 1 });
+
+  it('counts live cards only', () => {
+    const counts = countByCollection([
+      filed('1', 'a'), filed('2', 'a'), filed('3', 'b'),
+      filed('4', 'a', 5000), filed('5'),
+    ]);
+    expect(counts.get('a')).toBe(2);
+    expect(counts.get('b')).toBe(1);
+    expect(counts.has('c')).toBe(false);
+  });
+
+  it('puts the fuller collection first and breaks ties by name', () => {
+    const counts = new Map([['a', 1], ['b', 3], ['c', 1]]);
+    const order = orderCollections([col('a', '乙'), col('b', '丙'), col('c', '甲')], counts, 'count');
+    expect(order.map((c) => c.id)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('sorts by name when asked, empty collections included', () => {
+    const counts = new Map<string, number>();
+    const order = orderCollections([col('a', '乙'), col('b', '丙'), col('c', '甲')], counts, 'name');
+    expect(order.map((c) => c.id)).toEqual(['b', 'c', 'a']);
   });
 });
 

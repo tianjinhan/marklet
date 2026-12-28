@@ -16,6 +16,7 @@ import type { DuplicateGroup } from '../lib/duplicates';
 import { setSettings } from '../lib/settings';
 import { textFragmentUrl } from '../lib/url';
 import { parseTagInput } from '../lib/tags';
+import { countByCollection, orderCollections, type CollectionSort } from '../lib/collections';
 import {
   clipToMarkdown,
   clipsToMarkdown,
@@ -270,10 +271,23 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
 
 // ---------- settings view ----------
 
-function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Collection[]; onChanged: () => void }) {
+function SettingsView({ t, collections, counts, onChanged, onOpenCollection }: {
+  t: Dict;
+  collections: Collection[];
+  counts: Map<string, number>;
+  onChanged: () => void;
+  onOpenCollection: (id: string) => void;
+}) {
   const [settings] = useSettings();
   const [toast, showToast] = useToast();
   const [newName, setNewName] = useState('');
+  // A collection with nothing in it is a leftover, not something to work in,
+  // so the default order puts the fuller ones first.
+  const [colSort, setColSort] = useState<CollectionSort>('count');
+  const sortedCollections = useMemo(
+    () => orderCollections(collections, counts, colSort),
+    [collections, colSort, counts],
+  );
   const [sync, setSync] = useState<SyncSettings>(settings.sync);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({});
   const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
@@ -544,17 +558,36 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
       </div>
 
       <div className="card">
-        <div className="popup-section-title" style={{ margin: '0 0 8px' }}><span>{t.collections}</span></div>
-        {collections.map((c) => (
+        <div className="collection-head">
+          <div className="popup-section-title" style={{ margin: 0 }}><span>{t.collections}</span></div>
+          {collections.length > 1 && (
+            <select className="input" style={{ width: 'auto' }} value={colSort}
+              aria-label={t.collectionSort} title={t.collectionSort}
+              onChange={(e) => setColSort(e.target.value as CollectionSort)}>
+              <option value="count">{t.sortByCount}</option>
+              <option value="name">{t.sortByName}</option>
+            </select>
+          )}
+        </div>
+        {collections.length === 0 && <p className="settings-hint">{t.collectionEmpty}</p>}
+        {sortedCollections.map((c) => (
           <div className="settings-row" key={c.id}>
-            <label>{c.name}</label>
+            <label>
+              {c.name}
+              <span className="collection-count">{fmt(t.collectionCount, { n: counts.get(c.id) ?? 0 })}</span>
+            </label>
             <div style={{ display: 'flex', gap: 6 }}>
+              <button className="btn btn-sm" onClick={() => onOpenCollection(c.id)}>{t.collectionView}</button>
               <button className="btn btn-sm" onClick={async () => {
                 const name = prompt(t.collectionName, c.name);
                 if (name?.trim()) { await renameCollection(c.id, name); onChanged(); }
               }}>{t.rename}</button>
               <button className="btn btn-sm btn-danger" onClick={async () => {
-                if (confirm(t.confirmDeleteCollection)) { await deleteCollection(c.id); onChanged(); }
+                const n = counts.get(c.id) ?? 0;
+                const ask = n > 0
+                  ? fmt(t.confirmDeleteCollectionWithCards, { name: c.name, n })
+                  : t.confirmDeleteCollection;
+                if (confirm(ask)) { await deleteCollection(c.id); onChanged(); }
               }}>{t.delete}</button>
             </div>
           </div>
@@ -949,6 +982,9 @@ function Library() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkTags, setBulkTags] = useState('');
+  // Counts drive the collection list and its delete prompt; both need the
+  // number that is actually inside, not the number the collection once had.
+  const colCounts = useMemo(() => countByCollection(clips), [clips]);
   const [dupOpen, setDupOpen] = useState(false);
   const [revisitSeed, setRevisitSeed] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -1457,7 +1493,17 @@ function Library() {
             {trashClips.map((c) => <ClipCard key={c.id} clip={c} {...cardProps} trash />)}
           </div>
         )}
-        {view === 'settings' && <SettingsView t={t} collections={collections} onChanged={reload} />}
+        {view === 'settings' && (
+          <SettingsView t={t} collections={collections} counts={colCounts} onChanged={reload}
+            onOpenCollection={(id) => {
+              setColFilter(id);
+              setPreset('all');
+              setTagFilter('');
+              setSiteFilter('');
+              setQuery('');
+              setView('workbench');
+            }} />
+        )}
       </div>
       {dupOpen && (
         <DuplicateModal groups={duplicateGroups} t={t} onClose={() => setDupOpen(false)}
