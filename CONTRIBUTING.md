@@ -38,6 +38,16 @@ Read the "Under the hood" section of the [README](README.md) first — it explai
 
 Keep formatting consistent with the file you are editing (2 spaces, single quotes, semicolons). There is no Prettier run in CI — matching the neighbours beats reformatting them.
 
+## Writing
+
+Documentation, commit messages, pull request descriptions and issue reports describe the software and the change, not the conversation that produced it.
+
+- **Write in the present tense about what the code does.** "The anchor stores the quote plus its context", not "we changed the anchor so that it now stores…".
+- **Do not attribute a change to a person.** Record *why* in the commit message ("a second trigger raced the first", "the offset shifted after highlighting"), not who asked for it.
+- **No first-person narration in repository files.** "I", "we", "my", "our" belong in a conversation; a README, changelog or roadmap states facts that a stranger can verify.
+- **English is the source language** for code comments and repository documentation; `README.zh-CN.md` is a hand-written Chinese edition, not a machine translation, and must stay in step with the English one.
+- **Keep release notes and review comments about the code.** A review comment explains what to change and why; it does not thank anyone or summarise the discussion.
+
 ## Commits and branches
 
 Conventional Commits, scoped to the area you touched:
