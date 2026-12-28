@@ -4,6 +4,7 @@ import { newId } from './id';
 import { normalizePageUrl, normalizeUrl } from './url';
 import { notifyDataChanged } from './bus';
 import { duplicateKey, mergeClipRows } from './duplicates';
+import { mergeTags } from './tags';
 
 export const TRASH_RETENTION_DAYS = 30;
 
@@ -131,6 +132,37 @@ export async function setPinned(id: string, pinned: boolean): Promise<void> {
   else delete next.pinnedAt;
   await db.clips.put(next);
   notifyDataChanged();
+}
+
+export interface BulkPatch {
+  addTags?: string[];
+  /** `null` clears the collection; `undefined` leaves it alone. */
+  collectionId?: string | null;
+  pinned?: boolean;
+}
+
+/** Apply one edit to many cards. Cards in the trash are left untouched. */
+export async function bulkUpdateClips(ids: string[], patch: BulkPatch): Promise<number> {
+  if (!ids.length) return 0;
+  if (!patch.addTags?.length && patch.collectionId === undefined && patch.pinned === undefined) return 0;
+  const now = Date.now();
+  const next: Clip[] = [];
+  await db.transaction('rw', db.clips, async () => {
+    for (const clip of await db.clips.bulkGet(ids)) {
+      if (!clip || clip.deletedAt !== undefined) continue;
+      const row: Clip = { ...clip, updatedAt: now };
+      if (patch.addTags?.length) row.tags = mergeTags(clip.tags, patch.addTags);
+      if (patch.collectionId === null) delete row.collectionId;
+      else if (patch.collectionId) row.collectionId = patch.collectionId;
+      if (patch.pinned === true) row.pinnedAt = now;
+      else if (patch.pinned === false) delete row.pinnedAt;
+      next.push(row);
+    }
+    if (next.length) await db.clips.bulkPut(next);
+  });
+  if (!next.length) return 0;
+  notifyDataChanged();
+  return next.length;
 }
 
 export async function createCollection(name: string): Promise<Collection> {

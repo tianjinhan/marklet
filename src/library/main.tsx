@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Clip, Collection, SyncSettings, SyncStatus, SyncHistoryEntry, SnapshotMeta, RestoreRecord } from '../lib/types';
 import {
-  listActive, listTrash, softDelete, restoreClip, updateClip, setPinned,
+  listActive, listTrash, softDelete, restoreClip, updateClip, setPinned, bulkUpdateClips,
   softDeleteMany, restoreMany, mergeClips, undoMerge,
   exportBundle, importBundle, purgeOldTrash, TRASH_RETENTION_DAYS,
   deleteClipForever, emptyTrash as purgeAllTrash,
@@ -14,6 +14,7 @@ import { SearchIndex } from '../lib/search';
 import { findDuplicateGroups, duplicateClipIds, previewMerge } from '../lib/duplicates';
 import type { DuplicateGroup } from '../lib/duplicates';
 import { setSettings } from '../lib/settings';
+import { parseTagInput } from '../lib/tags';
 import {
   clipToMarkdown,
   clipsToMarkdown,
@@ -77,7 +78,7 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
     setSourceSite(clip.source.siteName ?? '');
   };
 
-  const tagList = [...new Set(tags.split(/[,，;；\s]+/).map((s) => s.trim()).filter(Boolean))].slice(0, 8);
+  const tagList = parseTagInput(tags);
   const trimmedQuote = quote.trim();
   const trimmedUrl = sourceUrl.trim();
   const changed =
@@ -939,6 +940,7 @@ function Library() {
   const [preset, setPreset] = useState<Preset>('all');
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkTags, setBulkTags] = useState('');
   const [dupOpen, setDupOpen] = useState(false);
   const [revisitSeed, setRevisitSeed] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -1096,6 +1098,39 @@ function Library() {
       collections,
     };
     downloadText(bundleFilename(), JSON.stringify(bundle, null, 2), 'application/json');
+  };
+
+  // Selection exists so one edit can reach many cards; tags and the collection
+  // are the two edits that come up in batches.
+  const bulkApplyTags = async () => {
+    const tags = parseTagInput(bulkTags);
+    if (!tags.length || !selected.size) return;
+    const n = await bulkUpdateClips([...selected], { addTags: tags });
+    setBulkTags('');
+    await reload();
+    showToast(fmt(t.bulkUpdated, { n }));
+  };
+
+  const bulkMoveTo = async (target: string) => {
+    if (!target || !selected.size) return;
+    let collectionId: string | null;
+    if (target === '__none__') collectionId = null;
+    else if (target === '__new__') {
+      const name = prompt(t.collectionName)?.trim();
+      if (!name) return;
+      collectionId = (await createCollection(name)).id;
+    } else collectionId = target;
+    const n = await bulkUpdateClips([...selected], { collectionId });
+    await reload();
+    showToast(fmt(t.bulkUpdated, { n }));
+  };
+
+  const bulkSetPinned = async () => {
+    if (!selected.size) return;
+    const allPinned = selectedClips.length > 0 && selectedClips.every((c) => c.pinnedAt !== undefined);
+    const n = await bulkUpdateClips([...selected], { pinned: !allPinned });
+    await reload();
+    showToast(fmt(t.bulkUpdated, { n }));
   };
 
   const deleteSelected = async () => {
@@ -1283,6 +1318,23 @@ function Library() {
                 </button>
                 <button className="btn btn-sm" disabled={!selected.size} onClick={exportSelectedJson}>
                   {t.bulkExportJson}
+                </button>
+                <input className="input" placeholder={t.bulkTagPlaceholder}
+                  aria-label={t.bulkTagPlaceholder} value={bulkTags}
+                  onChange={(e) => setBulkTags(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') void bulkApplyTags(); }} />
+                <button className="btn btn-sm" disabled={!selected.size || !bulkTags.trim()} onClick={() => void bulkApplyTags()}>
+                  {t.bulkTagApply}
+                </button>
+                <select className="btn btn-sm" value="" title={t.bulkMoveTo} disabled={!selected.size}
+                  onChange={(e) => void bulkMoveTo(e.target.value)}>
+                  <option value="" disabled>{t.bulkMoveTo}…</option>
+                  <option value="__none__">{t.noCollection}</option>
+                  {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <option value="__new__">＋ {t.newCollection}</option>
+                </select>
+                <button className="btn btn-sm" disabled={!selected.size} onClick={() => void bulkSetPinned()}>
+                  {selectedClips.length > 0 && selectedClips.every((c) => c.pinnedAt !== undefined) ? t.unpin : t.pin}
                 </button>
                 {selectedGroup && (
                   <button className="btn btn-sm" onClick={() => void handleMerge(selectedGroup)}>{t.bulkMerge}</button>

@@ -6,6 +6,7 @@ import { createZip } from '../src/lib/zip';
 import { resolveAnchor } from '../src/lib/anchor';
 import { dailyPick } from '../src/lib/db';
 import { parseBookmarksHtml, bookmarkToClip } from '../src/lib/bookmarks';
+import { mergeTags, parseTagInput, MAX_TAGS } from '../src/lib/tags';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
 import type { Clip } from '../src/lib/types';
 
@@ -139,6 +140,25 @@ describe('parseBookmarksHtml', () => {
     const card = bookmarkToClip({ url: 'https://x.test/', title: 'X' });
     expect(card.collectionId).toBeUndefined();
     expect(card.tags).toEqual([]);
+  });
+});
+
+describe('tags', () => {
+  it('splits what a person types on commas, semicolons and spaces', () => {
+    expect(parseTagInput('设计, 删减；阅读　产品')).toEqual(['设计', '删减', '阅读', '产品']);
+  });
+  it('drops blank fragments', () => {
+    expect(parseTagInput('  , ，; ')).toEqual([]);
+  });
+  it('keeps the first spelling when a tag repeats in another case', () => {
+    expect(mergeTags(['Design'], ['design', 'Design '])).toEqual(['Design']);
+  });
+  it('appends new tags without reordering the existing ones', () => {
+    expect(mergeTags(['a', 'b'], ['c'])).toEqual(['a', 'b', 'c']);
+  });
+  it('stops at the cap', () => {
+    const many = Array.from({ length: MAX_TAGS + 4 }, (_, i) => `t${i}`);
+    expect(mergeTags([], many)).toHaveLength(MAX_TAGS);
   });
 });
 

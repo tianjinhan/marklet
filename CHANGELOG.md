@@ -7,6 +7,7 @@ All notable changes to Marklet. Versions follow the extension's own numbering; p
 ### Added
 
 - **Pinning.** A card can be pinned from its action row. Pinned cards form the first group of the workbench timeline, come first in the wall, and take the daily recall's slots before the random draw fills the rest. The pin travels with the card through export, import and sync.
+- **Bulk edits on a selection.** A selection can now be tagged, moved into a collection (or cleared out of one) and pinned in a single action, next to the existing export, merge and delete. Tag handling moved into `src/lib/tags.ts`, so the card editor and the bulk action share one rule: split on commas, semicolons and spaces, keep the first spelling, cap at eight.
 - **Bookmark folders become collections.** Importing a bookmark file now files each link into a collection named after its innermost folder, reusing a collection that already carries that name, instead of writing the folder as a tag.
 
 ## 0.9.1 — 2026-12-28
