@@ -44,17 +44,8 @@ export function markHits(text: string, query: string): ReactNode {
   return parts;
 }
 
-/** A short window around the first body hit, so a matching page clip can show
- * where the query landed without expanding and rendering its whole article. */
-export function hitSnippet(text: string, query: string, radius = 40): string {
-  const q = query.trim();
-  if (!q) return '';
-  const idx = text.toLowerCase().indexOf(q.toLowerCase());
-  if (idx === -1) return '';
-  const start = Math.max(0, idx - radius);
-  const end = Math.min(text.length, idx + q.length + radius);
-  return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
-}
+/** Body-hit excerpts live in lib so they can be tested without React. */
+export { hitSnippetInfo, type BodyHit } from '../lib/snippet';
 
 export function dateLabel(ts: number): string {
   const d = new Date(ts);

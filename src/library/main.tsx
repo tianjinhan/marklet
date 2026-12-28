@@ -14,6 +14,7 @@ import { SearchIndex } from '../lib/search';
 import { findDuplicateGroups, duplicateClipIds, previewMerge } from '../lib/duplicates';
 import type { DuplicateGroup } from '../lib/duplicates';
 import { setSettings } from '../lib/settings';
+import { textFragmentUrl } from '../lib/url';
 import { parseTagInput } from '../lib/tags';
 import {
   clipToMarkdown,
@@ -40,7 +41,7 @@ import {
   listSnapshots, previewSnapshot, restoreSnapshot, undoLastRestore, getLastRestore,
 } from '../lib/snapshots';
 import type { RestorePreview } from '../lib/snapshots';
-import { useSettings, ClipMeta, markHits, dateLabel, dateHeading, timeLabel, useToast, fmt, hitSnippet } from '../ui/common';
+import { useSettings, ClipMeta, markHits, dateLabel, dateHeading, timeLabel, useToast, fmt, hitSnippetInfo } from '../ui/common';
 import type { ShowToast } from '../ui/common';
 import { onDataChanged } from '../lib/bus';
 import type { Dict } from '../lib/i18n';
@@ -65,7 +66,7 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
   const [sourceSite, setSourceSite] = useState(clip.source.siteName ?? '');
   const [sourceOpen, setSourceOpen] = useState(false);
   const bodyHit = useMemo(
-    () => (query.trim() && clip.pageContent ? hitSnippet(clip.pageContent, query) : ''),
+    () => (query.trim() && clip.pageContent ? hitSnippetInfo(clip.pageContent, query) : null),
     [clip.pageContent, query],
   );
 
@@ -186,7 +187,14 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
           {clip.kind === 'page' && clip.pageContent && (
             <div className="page-content-wrap">
               {bodyHit && !expanded && (
-                <div className="page-snippet">{markHits(bodyHit, query)}</div>
+                <a className="page-snippet" target="_blank" rel="noopener noreferrer"
+                  href={textFragmentUrl(clip.source.pageUrl || clip.source.url, bodyHit.match, bodyHit.prefix, bodyHit.suffix)}
+                  title={t.locateInPage}>
+                  <span className="page-snippet-text">{markHits(bodyHit.snippet, query)}</span>
+                  <span className="page-snippet-go">
+                    {bodyHit.count > 1 ? fmt(t.hitCount, { n: bodyHit.count }) : t.locateInPage} ↗
+                  </span>
+                </a>
               )}
               <button className="btn btn-sm" onClick={() => setExpanded(!expanded)}>
                 {expanded ? t.hideContent : t.showContent}

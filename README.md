@@ -19,7 +19,7 @@ There is no account, no Marklet server and no telemetry; clipped content stays i
 - Save a selection in one click; notes and tags can be added afterwards and never block the save.
 - Saved highlights are re-applied on reload, route change and layout shift. The anchor stores the quote plus its prefix and suffix, so the sentence survives a re-render.
 - Clip a whole page (article extraction) or a single image, with its alt text and source page.
-- Offline full-text search over the library, including Chinese text via CJK bigram tokenization. Roughly 140 ms over 10,000 cards on a laptop.
+- Offline full-text search over the library, including Chinese text via CJK bigram tokenization. Roughly 140 ms over 10,000 cards on a laptop. A body hit shows the sentence around it on the card, and clicking that excerpt opens the page at the same spot through a Text Fragment.
 - Library with a day-grouped timeline and a card wall, collections, tags, filters and bulk actions. Selecting cards lets you export, tag, move to a collection or pin them in one step. Deleted cards stay in the trash for 30 days.
 - Daily recall: three older cards per day, chosen deterministically and spaced by review history. Pinned cards take the slots first.
 - Export to Markdown or JSON, and citations in GB/T 7714-2015 and APA 7.

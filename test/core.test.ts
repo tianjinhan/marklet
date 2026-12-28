@@ -7,6 +7,7 @@ import { resolveAnchor } from '../src/lib/anchor';
 import { dailyPick } from '../src/lib/db';
 import { parseBookmarksHtml, bookmarkToClip } from '../src/lib/bookmarks';
 import { mergeTags, parseTagInput, MAX_TAGS } from '../src/lib/tags';
+import { hitSnippetInfo } from '../src/lib/snippet';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
 import type { Clip } from '../src/lib/types';
 
@@ -159,6 +160,35 @@ describe('tags', () => {
   it('stops at the cap', () => {
     const many = Array.from({ length: MAX_TAGS + 4 }, (_, i) => `t${i}`);
     expect(mergeTags([], many)).toHaveLength(MAX_TAGS);
+  });
+});
+
+describe('body hits', () => {
+  const body = '开头一段无关的话。' + '甲'.repeat(60) + '这里讲删减的取舍，删减不是删除。' + '乙'.repeat(60) + '结尾。';
+
+  it('returns nothing when the query is absent', () => {
+    expect(hitSnippetInfo(body, '不存在的词')).toBeNull();
+    expect(hitSnippetInfo(body, '   ')).toBeNull();
+  });
+
+  it('keeps the match verbatim and adds the words around it', () => {
+    const hit = hitSnippetInfo(body, '删减')!;
+    expect(hit.match).toBe('删减');
+    expect(hit.prefix.endsWith('讲')).toBe(true);
+    expect(hit.suffix.startsWith('的取舍')).toBe(true);
+    expect(hit.snippet.startsWith('…')).toBe(true);
+    expect(hit.snippet.endsWith('…')).toBe(true);
+    expect(hit.snippet).toContain('删减');
+  });
+
+  it('counts every occurrence, not just the one it shows', () => {
+    expect(hitSnippetInfo(body, '删减')!.count).toBe(2);
+  });
+
+  it('matches regardless of case', () => {
+    const hit = hitSnippetInfo('Designing data-intensive applications', 'DATA')!;
+    expect(hit.match).toBe('data');
+    expect(hit.count).toBe(1);
   });
 });
 
