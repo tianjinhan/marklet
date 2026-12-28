@@ -56,9 +56,10 @@ individual is officially representing the project in public spaces.
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be
 reported to the maintainers through GitHub: open a private report via the
-**Security** tab, or send a direct message to a maintainer listed in the
-repository. All complaints will be reviewed and investigated promptly and
-fairly.
+**Security** tab of this repository, or send a direct message to
+[@tianjinhan](https://github.com/tianjinhan) or
+[@carrot2333](https://github.com/carrot2333). All complaints will be reviewed
+and investigated promptly and fairly.
 
 All maintainers are obligated to respect the privacy and security of the
 reporter of any incident.
