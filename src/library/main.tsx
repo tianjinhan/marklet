@@ -116,8 +116,9 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
   };
 
   const copy = async () => {
-    const text = clip.note ? `> ${clip.quote}\n\n${clip.note}\n\n— ${clip.source.url}` : `> ${clip.quote}\n\n— ${clip.source.url}`;
-    await navigator.clipboard.writeText(text);
+    // Same text as the single-card export, so a paste into a note editor keeps
+    // the front matter, the tags and the source link.
+    await navigator.clipboard.writeText(clipToMarkdown(clip));
     showToast(t.copied);
   };
 
@@ -213,7 +214,7 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
           ) : (
             <>
               <button className="btn btn-sm" onClick={() => { resetDraft(); setEditing(true); }}>{t.edit}</button>
-              <button className="btn btn-sm" onClick={copy}>{t.copy}</button>
+              <button className="btn btn-sm" onClick={copy}>{t.copyMarkdown}</button>
               <select className="btn btn-sm" value={clip.collectionId ?? ''}
                 title={t.moveTo}
                 onChange={async (e) => {

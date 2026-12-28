@@ -74,6 +74,7 @@ Then load `dist/` as an unpacked extension. Re-run `npm run build` after changin
 | `Esc` | Close the overlay, then clear selection, query and filters |
 | Popup → *Today's recall* | Open the three cards picked for today |
 | Library → select one card → *Export Markdown* | One `.md` file with YAML front matter, ready for a vault; several cards export as one digest |
+| Card → *Copy as Markdown* | The same front-matter text as the single-card export, on the clipboard |
 | Settings → *Export card folder (ZIP)* | Every card as its own `.md` with the same front matter, in one archive |
 
 ## Sync
