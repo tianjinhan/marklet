@@ -18,7 +18,7 @@ Shipped: capture-first clips, persistent highlights, CJK-aware search, collectio
 1.0 is not a feature release. It is "a stranger can install this and trust it":
 
 - [x] **Public repository and first GitHub Release** with an installable zip. — `v0.9.0`, `v0.9.1` and `v0.9.2` each ship `marklet-vX.Y.Z.zip`, and every release page carries the three-step unpacked install.
-- [ ] **Screenshots** at 1280×800, Chinese and English sets, used in the README and in any future listing. — the Chinese pair ships in the README, rendered by `scripts/screenshots.mjs` at 1280×900; the English pair and the exact 1280×800 crop are still open.
+- [x] **Screenshots** at 1280×800, Chinese and English sets, used in the README and in any future listing. — four files at 1280×800, 2× scale: `library`, `card-wall` for the Chinese README and their `-en` versions for the English one, all rendered by `scripts/screenshots.mjs`. There is no store listing yet, so nothing outside the repository uses them.
 - [ ] **Public privacy policy at a stable URL**, so a link in the README or a listing points at a readable page rather than a file in the repository.
 - [ ] **Permission justification** for `storage`, `contextMenus`, `alarms`, the `<all_urls>` content script and the optional host permission — written for a reviewer, with a short screen recording of the sync grant flow.
 - [ ] **Quality gate**: clipping succeeds on 10 representative sites (WeChat articles, Zhihu, Xiaohongshu, Bilibili columns, Medium, Wikipedia, GitHub READMEs, BBC Chinese, sspai, Douban) at ≥95%; 10k cards search under 100 ms; first paint of the library under 1 s.

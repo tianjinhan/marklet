@@ -102,14 +102,14 @@ There is no release workflow: the zip is packed on the maintainer's machine, and
 
 ## Preview screenshots
 
-The two pictures in the README are rendered from the extension's own stylesheet, not drawn by hand:
+The README pictures are rendered from the extension's own stylesheet, not drawn by hand. Four files: two views in each language.
 
 ```bash
-node scripts/screenshots.mjs               # writes docs/images/library.png and docs/images/card-wall.png
+node scripts/screenshots.mjs               # docs/images/{library,card-wall,library-en,card-wall-en}.png
 CHROME_PATH=/path/to/chrome node scripts/screenshots.mjs
 ```
 
-The script needs a local Chrome; it loads `static/style.css`, writes the sample markup to a temp file and screenshots it at 1280×900 with a 2× scale factor. If you change a card, the toolbar or the filter row in `style.css`, re-run it so the pictures do not drift from the interface. Sample cards are illustrative — no real library is read.
+The script needs a local Chrome; it loads `static/style.css`, writes the sample markup to a temp file and screenshots it at 1280×800 with a 2× scale factor. `COPY` at the top of the file holds the interface strings for both languages, so a wording change in `src/lib/i18n.ts` belongs there too. If you change a card, the toolbar or the filter row in `style.css`, re-run it so the pictures do not drift from the interface. Sample cards are illustrative — no real library is read.
 
 ## Maintainer checklist (when someone new joins)
 
