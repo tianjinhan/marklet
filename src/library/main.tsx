@@ -15,7 +15,13 @@ import { findDuplicateGroups, duplicateClipIds, previewMerge } from '../lib/dupl
 import type { DuplicateGroup } from '../lib/duplicates';
 import { setSettings } from '../lib/settings';
 import {
-  clipsToMarkdown, downloadText, bundleFilename, markdownFilename, parseBundle,
+  clipToMarkdown,
+  clipsToMarkdown,
+  downloadText,
+  bundleFilename,
+  markdownFilename,
+  markdownFilenameFor,
+  parseBundle,
 } from '../lib/export';
 import { clipsToCitations } from '../lib/cite';
 import { seedDemoCards } from '../lib/demo';
@@ -1020,6 +1026,13 @@ function Library() {
 
   const exportSelectedMarkdown = () => {
     if (!selectedClips.length) return;
+    // One card selected = one note file with front matter, which is what a vault
+    // picks up. Several cards still collapse into the dated digest.
+    if (selectedClips.length === 1) {
+      const only = selectedClips[0];
+      downloadText(markdownFilenameFor(only), clipToMarkdown(only), 'text/markdown');
+      return;
+    }
     downloadText(markdownFilename(), clipsToMarkdown(selectedClips), 'text/markdown');
   };
 

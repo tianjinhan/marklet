@@ -2,6 +2,17 @@
 
 All notable changes to Marklet. Versions follow the extension's own numbering; pre-1.0 releases may break storage compatibility only through the migrations described here.
 
+## Unreleased
+
+### Added
+
+- **Per-card Markdown export.** Selecting one card in the library and exporting Markdown now writes a single file with YAML front matter — `title`, `url`, `page`, `site`, `author`, `published`, `clipped`, `kind`, `image`, `tags` — instead of folding it into the dated digest. Fields that are unknown are omitted rather than written empty, tags become a block list, and values are escaped so the front matter stays valid YAML. Several selected cards still export as one digest.
+- **`docs/anchoring.md`** — how a quote is stored and found again: the text map, the three capture candidates, the context scoring, the constants, and the cases where recovery legitimately fails.
+
+### Changed
+
+- `clipToMarkdown`, `clipFrontmatter` and `markdownFilenameFor` live in `src/lib/export.ts`; filenames strip characters a vault cannot accept.
+
 ## 0.9.0 — 2026-12-05
 
 **"Trust."** Sync goes from "it runs" to "I am willing to hand it my data." No new capture surface; this release is about the security boundaries, explainability and recoverability of sync.
