@@ -65,13 +65,26 @@ export class SearchIndex {
   }
 
   search(query: string, limit = 200): SearchHit[] {
-    const q = query.trim();
-    if (!q) return [];
-    const qTokens = tokenize(q);
+    const raw = query.trim();
+    if (!raw) return [];
+    const { terms, tags, sites, untagged } = parseQuery(raw);
+    const filtered = tags.length > 0 || sites.length > 0 || untagged;
+    if (!terms && !filtered) return [];
+    const hit: SearchHit[] = [];
+    const qTokens = tokenize(terms);
+    // Filters alone: newest first, no relevance score to speak of.
+    if (!terms || qTokens.length === 0) {
+      for (const doc of this.docs.values()) {
+        if (!passesFilters(doc.clip, tags, sites, untagged)) continue;
+        hit.push({ clip: doc.clip, score: 0 });
+      }
+      hit.sort((a, b) => b.clip.createdAt - a.clip.createdAt);
+      return hit.slice(0, limit);
+    }
     const N = Math.max(this.docs.size, 1);
-    const hits: SearchHit[] = [];
-    const rawLower = q.toLowerCase();
+    const rawLower = terms.toLowerCase();
     for (const doc of this.docs.values()) {
+      if (!passesFilters(doc.clip, tags, sites, untagged)) continue;
       let score = 0;
       let matched = 0;
       for (const t of qTokens) {
@@ -86,21 +99,68 @@ export class SearchIndex {
         score += s;
       }
       if (matched === 0) continue;
-      // require most query tokens to match for multi-token queries
       if (qTokens.length > 2 && matched < Math.ceil(qTokens.length * 0.6)) continue;
-      // exact substring bonus
       if (doc.clip.quote.toLowerCase().includes(rawLower)) score += 6;
       if ((doc.clip.note ?? '').toLowerCase().includes(rawLower)) score += 4;
       if ((doc.clip.pageContent ?? '').toLowerCase().includes(rawLower)) score += 2;
-      // gentle recency boost
       score += Math.min(1, doc.clip.createdAt / Date.now());
-      hits.push({ clip: doc.clip, score });
+      hit.push({ clip: doc.clip, score });
     }
-    hits.sort((a, b) => b.score - a.score);
-    return hits.slice(0, limit);
+    hit.sort((a, b) => b.score - a.score);
+    return hit.slice(0, limit);
   }
 }
 
 export function hasCJK(text: string): boolean {
   return CJK.test(text);
+}
+
+/** `tag:name`, `site:example.com`, `is:untagged`; everything else is free text. */
+export interface ParsedQuery {
+  terms: string;
+  tags: string[];
+  sites: string[];
+  untagged: boolean;
+}
+
+const FILTER = /(^|\s)(tag|site|is):(?:"([^"]*)"|(\S+))/gi;
+
+export function parseQuery(raw: string): ParsedQuery {
+  const tags: string[] = [];
+  const sites: string[] = [];
+  let untagged = false;
+  const terms = raw.replace(FILTER, (whole, _lead, key: string, quoted, bare) => {
+    const value = (quoted ?? bare ?? '').trim();
+    const k = key.toLowerCase();
+    if (!value) return ' ';
+    if (k === 'tag') tags.push(value.toLowerCase());
+    else if (k === 'site') sites.push(value.toLowerCase());
+    else if (k === 'is' && value.toLowerCase() === 'untagged') untagged = true;
+    else return whole; // unknown filter: keep it as text so nothing silently drops
+    return ' ';
+  });
+  return { terms: terms.trim(), tags, sites, untagged };
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function passesFilters(clip: Clip, tags: string[], sites: string[], untagged: boolean): boolean {
+  if (untagged && clip.tags.length > 0) return false;
+  if (tags.length > 0) {
+    const own = clip.tags.map((x) => x.toLowerCase());
+    if (!tags.every((t) => own.includes(t))) return false;
+  }
+  if (sites.length > 0) {
+    const host = hostOf(clip.source.url);
+    const name = (clip.source.siteName ?? '').toLowerCase();
+    const ok = sites.some((s) => host === s || host.endsWith('.' + s) || (!!name && name.includes(s)));
+    if (!ok) return false;
+  }
+  return true;
 }

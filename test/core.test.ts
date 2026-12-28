@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { tokenize, SearchIndex } from '../src/lib/search';
+import { tokenize, SearchIndex, parseQuery } from '../src/lib/search';
 import { normalizePageUrl, normalizeUrl, textFragmentUrl, siteNameOf } from '../src/lib/url';
 import { clipToMarkdown, clipsToMarkdown, clipsToMarkdownFiles, markdownFilenameFor, parseBundle } from '../src/lib/export';
 import { createZip } from '../src/lib/zip';
@@ -66,6 +66,58 @@ describe('SearchIndex', () => {
     const ix = new SearchIndex();
     ix.build(clips);
     expect(ix.search('zzzz不存在')).toEqual([]);
+  });
+});
+
+describe('query filters', () => {
+  const tagged = [
+    clip('1', '完美是删到不能再删', '代码', ['design']),
+    clip('2', 'Make something people want.', '留存', ['startup']),
+    clip('3', '慢下来', ''),
+  ];
+  const other: Clip = {
+    ...clip('4', '别处的摘录', ''),
+    source: { url: 'https://news.ycombinator.com/item?id=1', title: 'HN', siteName: 'Hacker News' },
+  };
+  const all = [...tagged, other];
+  const ids = (q: string) => {
+    const ix = new SearchIndex();
+    ix.build(all);
+    return ix.search(q).map((h) => h.clip.id).sort();
+  };
+
+  it('separates filters from the free text', () => {
+    expect(parseQuery('tag:startup site:example.com is:untagged 留存')).toEqual({
+      terms: '留存', tags: ['startup'], sites: ['example.com'], untagged: true,
+    });
+  });
+
+  it('accepts a quoted tag value', () => {
+    expect(parseQuery('tag:"content design" x').tags).toEqual(['content design']);
+  });
+
+  it('returns matches for a tag alone, newest first', () => {
+    expect(ids('tag:startup')).toEqual(['2']);
+  });
+
+  it('narrows the text search with a tag', () => {
+    expect(ids('tag:design 完美')).toEqual(['1']);
+    expect(ids('tag:startup 完美')).toEqual([]);
+  });
+
+  it('matches a site by host and by site name', () => {
+    expect(ids('site:ycombinator.com')).toEqual(['4']);
+    expect(ids('site:"hacker news"')).toEqual(['4']);
+  });
+
+  it('is:untagged leaves out tagged cards', () => {
+    expect(ids('is:untagged')).toEqual(['3', '4']);
+  });
+
+  it('keeps an unsupported is: value as text instead of filtering', () => {
+    const parsed = parseQuery('is:image');
+    expect(parsed.untagged).toBe(false);
+    expect(parsed.terms).toBe('is:image');
   });
 });
 

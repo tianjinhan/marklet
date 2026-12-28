@@ -72,6 +72,7 @@ function Popup() {
       <input
         className="input"
         placeholder={t.quickSearch}
+        title={t.searchFilters}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         autoFocus

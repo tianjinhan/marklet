@@ -1184,7 +1184,7 @@ function Library() {
         <div className="lib-logo">Mark<em>let</em></div>
         <div className="lib-search-wrap">
           <input ref={searchRef} className="input lib-search" placeholder={t.quickSearch}
-            aria-label={t.searchHint} value={query} onChange={(e) => setQuery(e.target.value)}
+            aria-label={t.searchHint} title={t.searchFilters} value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Escape') { e.currentTarget.blur(); }
             }} />

@@ -77,6 +77,18 @@ Then load `dist/` as an unpacked extension. Re-run `npm run build` after changin
 | Card → *Copy as Markdown* | The same front-matter text as the single-card export, on the clipboard |
 | Settings → *Export card folder (ZIP)* | Every card as its own `.md` with the same front matter, in one archive |
 
+## Search
+
+The search box, the `mk` address-bar entry and the popup all accept filters next to the words:
+
+| Filter | Matches |
+| --- | --- |
+| `tag:design` | Cards carrying that tag; quote the value if it has a space (`tag:"content design"`) |
+| `site:news.ycombinator.com` | Cards from that host, or any subdomain of it; a site name works too (`site:"hacker news"`) |
+| `is:untagged` | Cards with no tags yet |
+
+Filters combine with each other and with text: `tag:design 删减 site:douban.com` returns cards that carry the tag, come from douban and contain the text. A filter on its own lists its cards newest first. An unrecognised `is:` value is treated as ordinary text rather than silently filtering everything out.
+
 ## Sync
 
 Sync is off by default. When enabled, Marklet keeps one bundle plus a daily snapshot in a folder you choose:
