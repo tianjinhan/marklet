@@ -10,6 +10,8 @@ A local-first web clipper and highlighter for Chrome and Edge. It saves selectio
 ![chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-4285F4)
 [![CI](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg)](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml)
 
+![The library: a day-grouped timeline, the search box with a tag filter, and a page card that stands for a bookmark](docs/images/library.png)
+
 There is no account, no Marklet server and no telemetry; clipped content stays in the browser's IndexedDB. Sync is optional and writes to a WebDAV server you already have.
 
 ## What it does
@@ -23,6 +25,8 @@ There is no account, no Marklet server and no telemetry; clipped content stays i
 - Export to Markdown or JSON, and citations in GB/T 7714-2015 and APA 7.
 - Optional WebDAV sync with conflict review, daily snapshots and one-step undo.
 - English and Simplified Chinese UI.
+
+![The same cards in the wall view](docs/images/card-wall.png)
 
 ## Limitations
 
