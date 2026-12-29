@@ -39,6 +39,8 @@ export interface Clip {
   source: ClipSource;
   createdAt: number;
   updatedAt: number;
+  /** Pinned cards sort above the timeline and feed the daily recall first. */
+  pinnedAt?: number;
   /** Soft-delete tombstone; undefined = active */
   deletedAt?: number;
 }

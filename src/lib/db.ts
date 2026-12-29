@@ -4,6 +4,7 @@ import { newId } from './id';
 import { normalizePageUrl, normalizeUrl } from './url';
 import { notifyDataChanged } from './bus';
 import { duplicateKey, mergeClipRows } from './duplicates';
+import { mergeTags } from './tags';
 
 export const TRASH_RETENTION_DAYS = 30;
 
@@ -121,6 +122,47 @@ export async function listCollections(): Promise<Collection[]> {
   return (await db.collections.toArray())
     .filter((c) => c.deletedAt === undefined)
     .sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export async function setPinned(id: string, pinned: boolean): Promise<void> {
+  const clip = await db.clips.get(id);
+  if (!clip) return;
+  const next: Clip = { ...clip, updatedAt: Date.now() };
+  if (pinned) next.pinnedAt = Date.now();
+  else delete next.pinnedAt;
+  await db.clips.put(next);
+  notifyDataChanged();
+}
+
+export interface BulkPatch {
+  addTags?: string[];
+  /** `null` clears the collection; `undefined` leaves it alone. */
+  collectionId?: string | null;
+  pinned?: boolean;
+}
+
+/** Apply one edit to many cards. Cards in the trash are left untouched. */
+export async function bulkUpdateClips(ids: string[], patch: BulkPatch): Promise<number> {
+  if (!ids.length) return 0;
+  if (!patch.addTags?.length && patch.collectionId === undefined && patch.pinned === undefined) return 0;
+  const now = Date.now();
+  const next: Clip[] = [];
+  await db.transaction('rw', db.clips, async () => {
+    for (const clip of await db.clips.bulkGet(ids)) {
+      if (!clip || clip.deletedAt !== undefined) continue;
+      const row: Clip = { ...clip, updatedAt: now };
+      if (patch.addTags?.length) row.tags = mergeTags(clip.tags, patch.addTags);
+      if (patch.collectionId === null) delete row.collectionId;
+      else if (patch.collectionId) row.collectionId = patch.collectionId;
+      if (patch.pinned === true) row.pinnedAt = now;
+      else if (patch.pinned === false) delete row.pinnedAt;
+      next.push(row);
+    }
+    if (next.length) await db.clips.bulkPut(next);
+  });
+  if (!next.length) return 0;
+  notifyDataChanged();
+  return next.length;
 }
 
 export async function createCollection(name: string): Promise<Collection> {
@@ -306,12 +348,19 @@ export function dailyPick(clips: Clip[], count: number, seed: number): Clip[] {
     s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
     return ((s >>> 0) % 10000) / 10000;
   };
-  const arr = [...clips];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr.slice(0, count);
+  const shuffle = (arr: Clip[]) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+  // A pinned card is a deliberate "keep this around", so it earns its slot
+  // before the day's random draw fills the rest.
+  const pinned = shuffle(clips.filter((c) => c.pinnedAt));
+  if (pinned.length >= count) return pinned.slice(0, count);
+  const rest = shuffle(clips.filter((c) => !c.pinnedAt));
+  return [...pinned, ...rest.slice(0, count - pinned.length)];
 }
 
 export function daySeed(offset = 0): number {

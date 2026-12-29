@@ -39,6 +39,17 @@ describe('duplicateKey', () => {
     const b = make('b', { kind: 'page' });
     expect(duplicateKey(a)).not.toBe(duplicateKey(b));
   });
+
+  it('keeps URLs with different trailing slashes apart', () => {
+    const withoutSlash = make('without-slash', {
+      source: { url: 'https://example.com/post', title: 'Post' },
+    });
+    const withSlash = make('with-slash', {
+      source: { url: 'https://example.com/post/', title: 'Post' },
+    });
+    expect(duplicateKey(withoutSlash)).not.toBe(duplicateKey(withSlash));
+    expect(findDuplicateGroups([withoutSlash, withSlash])).toEqual([]);
+  });
 });
 
 describe('findDuplicateGroups', () => {

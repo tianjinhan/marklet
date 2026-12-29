@@ -4,13 +4,15 @@
 
 A local-first web clipper and highlighter for Chrome and Edge. It saves selections, pages and images to the browser, and re-applies your highlights when you come back to a page.
 
-![version](https://img.shields.io/badge/version-0.9.1-2f6f4e)
+![version](https://img.shields.io/badge/version-0.9.2-2f6f4e)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 ![manifest](https://img.shields.io/badge/Manifest-V3-4285F4)
 ![chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-4285F4)
 [![CI](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg)](https://github.com/tianjinhan/marklet/actions/workflows/ci.yml)
 
-![The library: a day-grouped timeline, the search box with a tag filter, and a page card that stands for a bookmark](docs/images/library.png)
+![The library: the pinned group on top, a selection with its tag, collection and pin actions, and a page card whose body hit links back to the sentence](docs/images/library-en.png)
+
+*Pinned cards sit in their own group; the selection bar tags, files and pins in one step; a page card's body hit opens at the sentence it matched. Sample content is illustrative.*
 
 There is no account, no Marklet server and no telemetry; clipped content stays in the browser's IndexedDB. Sync is optional and writes to a WebDAV server you already have.
 
@@ -19,14 +21,16 @@ There is no account, no Marklet server and no telemetry; clipped content stays i
 - Save a selection in one click; notes and tags can be added afterwards and never block the save.
 - Saved highlights are re-applied on reload, route change and layout shift. The anchor stores the quote plus its prefix and suffix, so the sentence survives a re-render.
 - Clip a whole page (article extraction) or a single image, with its alt text and source page.
-- Offline full-text search over the library, including Chinese text via CJK bigram tokenization. Roughly 140 ms over 10,000 cards on a laptop.
-- Library with a day-grouped timeline and a card wall, collections, tags, filters and bulk actions. Deleted cards stay in the trash for 30 days.
-- Daily recall: three older cards per day, chosen deterministically and spaced by review history.
+- Offline full-text search over the library, including Chinese text via CJK bigram tokenization. Roughly 140 ms over 10,000 cards on a laptop. A body hit shows the sentence around it on the card, and clicking that excerpt opens the page at the same spot through a Text Fragment.
+- Library with a day-grouped timeline and a card wall, collections, tags, filters and bulk actions. Selecting cards lets you export, tag, move to a collection or pin them in one step. The settings page lists each collection with its live card count, sorts by count or by name, and jumps into it; deleting a collection keeps its cards. Deleted cards stay in the trash for 30 days.
+- Daily recall: three older cards per day, chosen deterministically and spaced by review history. Pinned cards take the slots first.
 - Export to Markdown or JSON, and citations in GB/T 7714-2015 and APA 7.
 - Optional WebDAV sync with conflict review, daily snapshots and one-step undo.
 - English and Simplified Chinese UI.
 
-![The same cards in the wall view](docs/images/card-wall.png)
+![The same cards in the wall view, with one card's action row open on hover](docs/images/card-wall-en.png)
+
+*The wall keeps the pinned card first; the action row appears on hover.*
 
 ## Limitations
 
@@ -78,7 +82,8 @@ Then load `dist/` as an unpacked extension. Re-run `npm run build` after changin
 | `Esc` | Close the overlay, then clear selection, query and filters |
 | Popup → *Today's recall* | Open the three cards picked for today |
 | Library → select one card → *Export Markdown* | One `.md` file with YAML front matter, ready for a vault; several cards export as one digest |
-| Settings → *Import bookmarks (HTML)* | Read a browser's exported bookmark file; each link becomes a page card, its folder becomes the tag, links already in the library are skipped |
+| Settings → *Import bookmarks (HTML)* | Read a browser's exported bookmark file; each link becomes a page card, its innermost folder becomes a collection, links already in the library are skipped |
+| Card → *Pin* | Keep a card at the top of the timeline and in the wall; pinned cards also feed the daily recall first |
 | Card → *Copy as Markdown* | The same front-matter text as the single-card export, on the clipboard |
 | Settings → *Export card folder (ZIP)* | Every card as its own `.md` with the same front matter, in one archive |
 

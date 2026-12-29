@@ -11,9 +11,13 @@ export function normalizeUrl(raw: string): string {
     });
     u.search = '';
     for (const [k, v] of keep) u.searchParams.append(k, v);
-    // A trailing slash can distinguish a non-root resource; only collapse the
-    // otherwise-equivalent root URL.
-    if (u.pathname === '/') return `${u.origin}${u.search}`;
+    // A trailing slash can distinguish a non-root resource. Collapse only
+    // root URLs with a meaningful origin, without discarding credentials or
+    // turning opaque origins into "null".
+    if (u.pathname === '/' && u.origin !== 'null') {
+      u.pathname = '';
+      return u.toString().replace(/\/(?=\?|$)/, '');
+    }
     return u.toString();
   } catch {
     return raw;

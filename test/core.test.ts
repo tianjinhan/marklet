@@ -6,8 +6,11 @@ import { createZip } from '../src/lib/zip';
 import { resolveAnchor } from '../src/lib/anchor';
 import { dailyPick } from '../src/lib/db';
 import { parseBookmarksHtml, bookmarkToClip } from '../src/lib/bookmarks';
+import { mergeTags, parseTagInput, MAX_TAGS } from '../src/lib/tags';
+import { hitSnippetInfo } from '../src/lib/snippet';
+import { countByCollection, orderCollections } from '../src/lib/collections';
 import { citeClip, clipsToCitations } from '../src/lib/cite';
-import type { Clip } from '../src/lib/types';
+import type { Clip, Collection } from '../src/lib/types';
 
 function clip(id: string, quote: string, note = '', tags: string[] = []): Clip {
   return {
@@ -125,14 +128,99 @@ describe('parseBookmarksHtml', () => {
     expect(parseBookmarksHtml('<DL><p></DL><p>')).toEqual([]);
   });
 
-  it('turns a bookmark into a page card that carries the folder as a tag', () => {
-    const card = bookmarkToClip({ url: 'https://example.com/a', title: 'A', folder: '设计' }, 1700000000000);
+  it('turns a bookmark into a page card filed under the folder collection', () => {
+    const card = bookmarkToClip({ url: 'https://example.com/a', title: 'A', folder: '设计' }, 1700000000000, 'col-1');
     expect(card.kind).toBe('page');
     expect(card.quote).toBe('');
-    expect(card.tags).toEqual(['设计']);
+    expect(card.tags).toEqual([]);
+    expect(card.collectionId).toBe('col-1');
     expect(card.source).toEqual({ url: 'https://example.com/a', title: 'A' });
     expect(card.createdAt).toBe(1700000000000);
-    expect(bookmarkToClip({ url: 'https://x.test/', title: 'X' }).tags).toEqual([]);
+  });
+
+  it('leaves the collection unset when a link sits outside any folder', () => {
+    const card = bookmarkToClip({ url: 'https://x.test/', title: 'X' });
+    expect(card.collectionId).toBeUndefined();
+    expect(card.tags).toEqual([]);
+  });
+});
+
+describe('tags', () => {
+  it('splits what a person types on commas, semicolons and spaces', () => {
+    expect(parseTagInput('设计, 删减；阅读　产品')).toEqual(['设计', '删减', '阅读', '产品']);
+  });
+  it('drops blank fragments', () => {
+    expect(parseTagInput('  , ，; ')).toEqual([]);
+  });
+  it('keeps the first spelling when a tag repeats in another case', () => {
+    expect(mergeTags(['Design'], ['design', 'Design '])).toEqual(['Design']);
+  });
+  it('appends new tags without reordering the existing ones', () => {
+    expect(mergeTags(['a', 'b'], ['c'])).toEqual(['a', 'b', 'c']);
+  });
+  it('stops at the cap', () => {
+    const many = Array.from({ length: MAX_TAGS + 4 }, (_, i) => `t${i}`);
+    expect(mergeTags([], many)).toHaveLength(MAX_TAGS);
+  });
+});
+
+describe('collections', () => {
+  const filed = (id: string, collectionId?: string, deletedAt?: number): Clip => ({
+    ...clip(id, 'q'),
+    ...(collectionId ? { collectionId } : {}),
+    ...(deletedAt ? { deletedAt } : {}),
+  });
+  const col = (id: string, name: string): Collection => ({ id, name, createdAt: 1, updatedAt: 1 });
+
+  it('counts live cards only', () => {
+    const counts = countByCollection([
+      filed('1', 'a'), filed('2', 'a'), filed('3', 'b'),
+      filed('4', 'a', 5000), filed('5'),
+    ]);
+    expect(counts.get('a')).toBe(2);
+    expect(counts.get('b')).toBe(1);
+    expect(counts.has('c')).toBe(false);
+  });
+
+  it('puts the fuller collection first and breaks ties by name', () => {
+    const counts = new Map([['a', 1], ['b', 3], ['c', 1]]);
+    const order = orderCollections([col('a', '乙'), col('b', '丙'), col('c', '甲')], counts, 'count');
+    expect(order.map((c) => c.id)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('sorts by name when asked, empty collections included', () => {
+    const counts = new Map<string, number>();
+    const order = orderCollections([col('a', '乙'), col('b', '丙'), col('c', '甲')], counts, 'name');
+    expect(order.map((c) => c.id)).toEqual(['b', 'c', 'a']);
+  });
+});
+
+describe('body hits', () => {
+  const body = '开头一段无关的话。' + '甲'.repeat(60) + '这里讲删减的取舍，删减不是删除。' + '乙'.repeat(60) + '结尾。';
+
+  it('returns nothing when the query is absent', () => {
+    expect(hitSnippetInfo(body, '不存在的词')).toBeNull();
+    expect(hitSnippetInfo(body, '   ')).toBeNull();
+  });
+
+  it('keeps the match verbatim and adds the words around it', () => {
+    const hit = hitSnippetInfo(body, '删减')!;
+    expect(hit.match).toBe('删减');
+    expect(hit.prefix.endsWith('讲')).toBe(true);
+    expect(hit.suffix.startsWith('的取舍')).toBe(true);
+    expect(hit.snippet.startsWith('…')).toBe(true);
+    expect(hit.snippet.endsWith('…')).toBe(true);
+    expect(hit.snippet).toContain('删减');
+  });
+
+  it('counts every occurrence, not just the one it shows', () => {
+    expect(hitSnippetInfo(body, '删减')!.count).toBe(2);
+  });
+
+  it('matches regardless of case', () => {
+    const hit = hitSnippetInfo('Designing data-intensive applications', 'DATA')!;
+    expect(hit.match).toBe('data');
+    expect(hit.count).toBe(1);
   });
 });
 
@@ -202,6 +290,14 @@ describe('normalizeUrl', () => {
   it('preserves trailing slashes on non-root paths', () => {
     expect(normalizeUrl('https://a.com/post/')).toBe('https://a.com/post/');
     expect(normalizeUrl('https://a.com/post/?id=3')).toBe('https://a.com/post/?id=3');
+  });
+  it('does not turn opaque root URLs into null', () => {
+    expect(normalizeUrl('file:///')).toBe('file:///');
+    expect(normalizeUrl('chrome://settings/')).toBe('chrome://settings/');
+  });
+  it('preserves credentials when collapsing a root slash', () => {
+    expect(normalizeUrl('https://user:pass@a.com/')).toBe('https://user:pass@a.com');
+    expect(normalizeUrl('https://a.com/?id=3')).toBe('https://a.com?id=3');
   });
 });
 
@@ -339,6 +435,18 @@ describe('dailyPick', () => {
   });
   it('small pool returns all', () => {
     expect(dailyPick(clips.slice(0, 2), 3, 1)).toHaveLength(2);
+  });
+  it('pinned cards take the first slots', () => {
+    const pinned = clips.map((c, i) => (i === 4 || i === 7 ? { ...c, pinnedAt: 2000 } : c));
+    const got = dailyPick(pinned, 2, 42).map((c) => c.id).sort();
+    expect(got).toEqual(['4', '7']);
+  });
+  it('pinned cards fill what is left when there are fewer than the count', () => {
+    const pinned = clips.map((c, i) => (i === 2 ? { ...c, pinnedAt: 2000 } : c));
+    const got = dailyPick(pinned, 3, 42);
+    expect(got).toHaveLength(3);
+    expect(got[0].id).toBe('2');
+    expect(new Set(got.map((c) => c.id)).size).toBe(3);
   });
 });
 

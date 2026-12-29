@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Clip, Collection, SyncSettings, SyncStatus, SyncHistoryEntry, SnapshotMeta, RestoreRecord } from '../lib/types';
 import {
-  listActive, listTrash, softDelete, restoreClip, updateClip,
+  listActive, listTrash, softDelete, restoreClip, updateClip, setPinned, bulkUpdateClips,
   softDeleteMany, restoreMany, mergeClips, undoMerge,
   exportBundle, importBundle, purgeOldTrash, TRASH_RETENTION_DAYS,
   deleteClipForever, emptyTrash as purgeAllTrash,
@@ -14,6 +14,9 @@ import { SearchIndex } from '../lib/search';
 import { findDuplicateGroups, duplicateClipIds, previewMerge } from '../lib/duplicates';
 import type { DuplicateGroup } from '../lib/duplicates';
 import { setSettings } from '../lib/settings';
+import { textFragmentUrl } from '../lib/url';
+import { parseTagInput } from '../lib/tags';
+import { countByCollection, orderCollections, type CollectionSort } from '../lib/collections';
 import {
   clipToMarkdown,
   clipsToMarkdown,
@@ -39,7 +42,7 @@ import {
   listSnapshots, previewSnapshot, restoreSnapshot, undoLastRestore, getLastRestore,
 } from '../lib/snapshots';
 import type { RestorePreview } from '../lib/snapshots';
-import { useSettings, ClipMeta, markHits, dateLabel, dateHeading, timeLabel, useToast, fmt, hitSnippet } from '../ui/common';
+import { useSettings, ClipMeta, markHits, dateLabel, dateHeading, timeLabel, useToast, fmt, hitSnippetInfo } from '../ui/common';
 import type { ShowToast } from '../ui/common';
 import { onDataChanged } from '../lib/bus';
 import type { Dict } from '../lib/i18n';
@@ -64,7 +67,7 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
   const [sourceSite, setSourceSite] = useState(clip.source.siteName ?? '');
   const [sourceOpen, setSourceOpen] = useState(false);
   const bodyHit = useMemo(
-    () => (query.trim() && clip.pageContent ? hitSnippet(clip.pageContent, query) : ''),
+    () => (query.trim() && clip.pageContent ? hitSnippetInfo(clip.pageContent, query) : null),
     [clip.pageContent, query],
   );
 
@@ -77,7 +80,7 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
     setSourceSite(clip.source.siteName ?? '');
   };
 
-  const tagList = [...new Set(tags.split(/[,，;；\s]+/).map((s) => s.trim()).filter(Boolean))].slice(0, 8);
+  const tagList = parseTagInput(tags);
   const trimmedQuote = quote.trim();
   const trimmedUrl = sourceUrl.trim();
   const changed =
@@ -185,7 +188,14 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
           {clip.kind === 'page' && clip.pageContent && (
             <div className="page-content-wrap">
               {bodyHit && !expanded && (
-                <div className="page-snippet">{markHits(bodyHit, query)}</div>
+                <a className="page-snippet" target="_blank" rel="noopener noreferrer"
+                  href={textFragmentUrl(clip.source.pageUrl || clip.source.url, bodyHit.match, bodyHit.prefix, bodyHit.suffix)}
+                  title={t.locateInPage}>
+                  <span className="page-snippet-text">{markHits(bodyHit.snippet, query)}</span>
+                  <span className="page-snippet-go">
+                    {bodyHit.count > 1 ? fmt(t.hitCount, { n: bodyHit.count }) : t.locateInPage} ↗
+                  </span>
+                </a>
               )}
               <button className="btn btn-sm" onClick={() => setExpanded(!expanded)}>
                 {expanded ? t.hideContent : t.showContent}
@@ -195,6 +205,9 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
           )}
           {clip.note && <div className="clip-note">{markHits(clip.note, query)}</div>}
           <ClipMeta clip={clip} t={t} />
+          {clip.pinnedAt && !trash && (
+            <div className="clip-meta"><span className="tag-chip active">{t.pinned}</span></div>
+          )}
           {collectionName && (
             <div className="clip-meta"><span className="tag-chip active">{collectionName}</span></div>
           )}
@@ -218,6 +231,9 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
             <>
               <button className="btn btn-sm" onClick={() => { resetDraft(); setEditing(true); }}>{t.edit}</button>
               <button className="btn btn-sm" onClick={copy}>{t.copyMarkdown}</button>
+              <button className="btn btn-sm" onClick={async () => { await setPinned(clip.id, !clip.pinnedAt); onChanged(); }}>
+                {clip.pinnedAt ? t.unpin : t.pin}
+              </button>
               <select className="btn btn-sm" value={clip.collectionId ?? ''}
                 title={t.moveTo}
                 onChange={async (e) => {
@@ -255,10 +271,23 @@ function ClipCard({ clip, t, query, trash, collections, onChanged, showToast, se
 
 // ---------- settings view ----------
 
-function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Collection[]; onChanged: () => void }) {
+function SettingsView({ t, collections, counts, onChanged, onOpenCollection }: {
+  t: Dict;
+  collections: Collection[];
+  counts: Map<string, number>;
+  onChanged: () => void;
+  onOpenCollection: (id: string) => void;
+}) {
   const [settings] = useSettings();
   const [toast, showToast] = useToast();
   const [newName, setNewName] = useState('');
+  // A collection with nothing in it is a leftover, not something to work in,
+  // so the default order puts the fuller ones first.
+  const [colSort, setColSort] = useState<CollectionSort>('count');
+  const sortedCollections = useMemo(
+    () => orderCollections(collections, counts, colSort),
+    [collections, colSort, counts],
+  );
   const [sync, setSync] = useState<SyncSettings>(settings.sync);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({});
   const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
@@ -457,12 +486,26 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
   };
   const doImportBookmarks = async (file: File) => {
     const entries = parseBookmarksHtml(await file.text());
-    const existing = new Set((await listActive()).map((c) => c.source.url));
+    const active = await listActive();
+    const existing = new Set(active.map((c) => c.source.url));
     const fresh = entries.filter((e) => !existing.has(e.url));
     if (!fresh.length) { showToast(t.importEmpty); return; }
+    // A bookmark folder is a collection; reuse one that already carries the name.
+    const byName = new Map((await listCollections()).map((c) => [c.name, c.id] as const));
+    const collectionFor = async (name?: string) => {
+      if (!name) return undefined;
+      const hit = byName.get(name);
+      if (hit) return hit;
+      const created = await createCollection(name);
+      byName.set(name, created.id);
+      return created.id;
+    };
     // Older links keep older timestamps so the timeline reads in bookmark order.
     const base = Date.now() - fresh.length * 1000;
-    const clips = fresh.map((e, i) => bookmarkToClip(e, base + i * 1000));
+    const clips: Clip[] = [];
+    for (const [i, e] of fresh.entries()) {
+      clips.push(bookmarkToClip(e, base + i * 1000, await collectionFor(e.folder)));
+    }
     const r = await importBundle({ app: 'marklet', version: 2, exportedAt: Date.now(), clips });
     showToast(fmt(t.importDone, { a: r.added, b: r.updated }));
     onChanged();
@@ -515,17 +558,36 @@ function SettingsView({ t, collections, onChanged }: { t: Dict; collections: Col
       </div>
 
       <div className="card">
-        <div className="popup-section-title" style={{ margin: '0 0 8px' }}><span>{t.collections}</span></div>
-        {collections.map((c) => (
+        <div className="collection-head">
+          <div className="popup-section-title" style={{ margin: 0 }}><span>{t.collections}</span></div>
+          {collections.length > 1 && (
+            <select className="input" style={{ width: 'auto' }} value={colSort}
+              aria-label={t.collectionSort} title={t.collectionSort}
+              onChange={(e) => setColSort(e.target.value as CollectionSort)}>
+              <option value="count">{t.sortByCount}</option>
+              <option value="name">{t.sortByName}</option>
+            </select>
+          )}
+        </div>
+        {collections.length === 0 && <p className="settings-hint">{t.collectionEmpty}</p>}
+        {sortedCollections.map((c) => (
           <div className="settings-row" key={c.id}>
-            <label>{c.name}</label>
+            <label>
+              {c.name}
+              <span className="collection-count">{fmt(t.collectionCount, { n: counts.get(c.id) ?? 0 })}</span>
+            </label>
             <div style={{ display: 'flex', gap: 6 }}>
+              <button className="btn btn-sm" onClick={() => onOpenCollection(c.id)}>{t.collectionView}</button>
               <button className="btn btn-sm" onClick={async () => {
                 const name = prompt(t.collectionName, c.name);
                 if (name?.trim()) { await renameCollection(c.id, name); onChanged(); }
               }}>{t.rename}</button>
               <button className="btn btn-sm btn-danger" onClick={async () => {
-                if (confirm(t.confirmDeleteCollection)) { await deleteCollection(c.id); onChanged(); }
+                const n = counts.get(c.id) ?? 0;
+                const ask = n > 0
+                  ? fmt(t.confirmDeleteCollectionWithCards, { name: c.name, n })
+                  : t.confirmDeleteCollection;
+                if (confirm(ask)) { await deleteCollection(c.id); onChanged(); }
               }}>{t.delete}</button>
             </div>
           </div>
@@ -919,6 +981,10 @@ function Library() {
   const [preset, setPreset] = useState<Preset>('all');
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkTags, setBulkTags] = useState('');
+  // Counts drive the collection list and its delete prompt; both need the
+  // number that is actually inside, not the number the collection once had.
+  const colCounts = useMemo(() => countByCollection(clips), [clips]);
   const [dupOpen, setDupOpen] = useState(false);
   const [revisitSeed, setRevisitSeed] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -1078,6 +1144,39 @@ function Library() {
     downloadText(bundleFilename(), JSON.stringify(bundle, null, 2), 'application/json');
   };
 
+  // Selection exists so one edit can reach many cards; tags and the collection
+  // are the two edits that come up in batches.
+  const bulkApplyTags = async () => {
+    const tags = parseTagInput(bulkTags);
+    if (!tags.length || !selected.size) return;
+    const n = await bulkUpdateClips([...selected], { addTags: tags });
+    setBulkTags('');
+    await reload();
+    showToast(fmt(t.bulkUpdated, { n }));
+  };
+
+  const bulkMoveTo = async (target: string) => {
+    if (!target || !selected.size) return;
+    let collectionId: string | null;
+    if (target === '__none__') collectionId = null;
+    else if (target === '__new__') {
+      const name = prompt(t.collectionName)?.trim();
+      if (!name) return;
+      collectionId = (await createCollection(name)).id;
+    } else collectionId = target;
+    const n = await bulkUpdateClips([...selected], { collectionId });
+    await reload();
+    showToast(fmt(t.bulkUpdated, { n }));
+  };
+
+  const bulkSetPinned = async () => {
+    if (!selected.size) return;
+    const allPinned = selectedClips.length > 0 && selectedClips.every((c) => c.pinnedAt !== undefined);
+    const n = await bulkUpdateClips([...selected], { pinned: !allPinned });
+    await reload();
+    showToast(fmt(t.bulkUpdated, { n }));
+  };
+
   const deleteSelected = async () => {
     if (!selected.size) return;
     const ids = [...selected];
@@ -1136,13 +1235,22 @@ function Library() {
   const grouped = useMemo(() => {
     if (query.trim() || view !== 'workbench') return null;
     const map = new Map<string, { label: string; clips: Clip[] }>();
+    const pinned: Clip[] = [];
     for (const c of shown) {
+      if (c.pinnedAt) { pinned.push(c); continue; }
       const key = dateLabel(c.createdAt);
       if (!map.has(key)) map.set(key, { label: dateHeading(c.createdAt, t.today, t.yesterday), clips: [] });
       map.get(key)!.clips.push(c);
     }
-    return [...map.entries()];
-  }, [shown, query, view]);
+    const entries: [string, { label: string; clips: Clip[] }][] = [...map.entries()];
+    return pinned.length ? [['__pinned__', { label: t.pinnedGroup, clips: pinned }] as [string, { label: string; clips: Clip[] }], ...entries] : entries;
+  }, [shown, query, view, t]);
+
+  // The wall has no headings, so pinned cards simply come first.
+  const wallOrder = useMemo(() => {
+    const pinned = shown.filter((c) => c.pinnedAt);
+    return pinned.length ? [...pinned, ...shown.filter((c) => !c.pinnedAt)] : shown;
+  }, [shown]);
 
   const revisitPool = useMemo(
     () => clips.filter((c) => c.createdAt < Date.now() - 7 * 86400000),
@@ -1255,6 +1363,23 @@ function Library() {
                 <button className="btn btn-sm" disabled={!selected.size} onClick={exportSelectedJson}>
                   {t.bulkExportJson}
                 </button>
+                <input className="input" placeholder={t.bulkTagPlaceholder}
+                  aria-label={t.bulkTagPlaceholder} value={bulkTags}
+                  onChange={(e) => setBulkTags(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') void bulkApplyTags(); }} />
+                <button className="btn btn-sm" disabled={!selected.size || !bulkTags.trim()} onClick={() => void bulkApplyTags()}>
+                  {t.bulkTagApply}
+                </button>
+                <select className="btn btn-sm" value="" title={t.bulkMoveTo} disabled={!selected.size}
+                  onChange={(e) => void bulkMoveTo(e.target.value)}>
+                  <option value="" disabled>{t.bulkMoveTo}…</option>
+                  <option value="__none__">{t.noCollection}</option>
+                  {collections.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  <option value="__new__">＋ {t.newCollection}</option>
+                </select>
+                <button className="btn btn-sm" disabled={!selected.size} onClick={() => void bulkSetPinned()}>
+                  {selectedClips.length > 0 && selectedClips.every((c) => c.pinnedAt !== undefined) ? t.unpin : t.pin}
+                </button>
                 {selectedGroup && (
                   <button className="btn btn-sm" onClick={() => void handleMerge(selectedGroup)}>{t.bulkMerge}</button>
                 )}
@@ -1332,7 +1457,7 @@ function Library() {
             )}
             {!loading && !loadError && shown.length > 0 && view === 'wall' && (
               <div className="wall">
-                {shown.map((c) => (
+                {wallOrder.map((c) => (
                   <ClipCard key={c.id} clip={c} {...cardProps}
                     selecting={selecting} selected={selected.has(c.id)} onToggleSelect={() => toggleSelect(c.id)} />
                 ))}
@@ -1368,7 +1493,17 @@ function Library() {
             {trashClips.map((c) => <ClipCard key={c.id} clip={c} {...cardProps} trash />)}
           </div>
         )}
-        {view === 'settings' && <SettingsView t={t} collections={collections} onChanged={reload} />}
+        {view === 'settings' && (
+          <SettingsView t={t} collections={collections} counts={colCounts} onChanged={reload}
+            onOpenCollection={(id) => {
+              setColFilter(id);
+              setPreset('all');
+              setTagFilter('');
+              setSiteFilter('');
+              setQuery('');
+              setView('workbench');
+            }} />
+        )}
       </div>
       {dupOpen && (
         <DuplicateModal groups={duplicateGroups} t={t} onClose={() => setDupOpen(false)}
