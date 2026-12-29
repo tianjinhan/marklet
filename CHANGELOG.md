@@ -2,6 +2,12 @@
 
 All notable changes to Marklet. Versions follow the extension's own numbering; pre-1.0 releases may break storage compatibility only through the migrations described here.
 
+## Unreleased
+
+### Fixed
+
+- **Trailing slashes survive normalisation.** `normalizeUrl` stripped the trailing slash from every path, so `example.com/docs/` and `example.com/docs` collapsed into one key even where they serve different pages. Only the root path is collapsed now, and opaque origins are returned unchanged.
+
 ## 0.9.2 — 2026-12-28
 
 ### Added

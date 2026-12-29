@@ -138,7 +138,7 @@ npm run build      # esbuild 输出到 dist/
 | --- | --- |
 | `npm run build` | 打包 `src/` 并复制 `static/` 到 `dist/` |
 | `npm run typecheck` | `tsc --noEmit`，strict |
-| `npm test` | Vitest 套件，90 个测试：core 47 / sync 28 / duplicates 10 / snapshots 5 |
+| `npm test` | Vitest 套件：core / sync / duplicates / snapshots |
 | `npm run verify` | typecheck + test + build，提交前必跑 |
 
 架构说明和「动代码前该知道的设计决定」见 [README.md](README.md#development)（英文）：content script 不碰 IndexedDB、高亮走 CSS Custom Highlight API 不改 DOM、锚点是 `exact + prefix + suffix + offset`。

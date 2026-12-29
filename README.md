@@ -155,7 +155,7 @@ Node.js 20 or newer.
 | --- | --- |
 | `npm run build` | Bundle `src/` and copy `static/` into `dist/` |
 | `npm run typecheck` | `tsc --noEmit`, strict |
-| `npm test` | Vitest suites: 119 tests over core, sync, duplicates, snapshots and packaging |
+| `npm test` | Vitest suites over core, sync, duplicates, snapshots and packaging |
 | `npm run icons` | Regenerate the PNG icons, pure Node, no dependencies |
 | `npm run verify` | Type-check, test and build; run this before every commit |
 
