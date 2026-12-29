@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.9.2-2f6f4e" alt="version" />
+  <img src="https://img.shields.io/badge/version-0.9.3-2f6f4e" alt="version" />
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="license" />
   <a href="https://github.com/tianjinhan/marklet/actions/workflows/ci.yml"><img src="https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
