@@ -39,13 +39,13 @@ There is no account, no Marklet server and no telemetry; clipped content stays i
 - **No AI features.** No summaries, no embeddings, no chat.
 - **Sync is not real-time.** One JSON bundle, per-item last-write-wins, plus a conflict queue you review by hand. It is not a CRDT, so two devices editing offline will produce conflicts.
 - **No password reset, because there is no account.** If the browser profile is lost and you never exported or synced, the library is gone. Export is one click.
-- **Credentials are encrypted at rest, not sealed against a compromised profile.** The WebDAV password is AES-GCM encrypted, but the key derives from the extension runtime id and a local salt. It keeps plaintext out of storage dumps, DevTools and backups; it does not survive someone taking the whole browser profile. See [docs/privacy.md](docs/privacy.md).
+- **Credentials are encrypted at rest, not sealed against a compromised profile.** The WebDAV password is AES-GCM encrypted, but the key derives from the extension runtime id and a local salt. It keeps plaintext out of storage dumps, DevTools and backups; it does not survive someone taking the whole browser profile.
 - **Highlights can be lost on a rewritten page.** The card is never lost; it stays in the library and can be re-linked.
 - **Two UI languages.** English and 简体中文.
 
 ## Installation
 
-Requires Chrome or Edge 116 or later. Marklet is not on the Chrome Web Store or Edge Add-ons yet, so loading it unpacked is the only supported path; store review is tracked in [docs/roadmap.md](docs/roadmap.md). Do not install a `.crx` from a third party.
+Requires Chrome or Edge 116 or later. Marklet is not on the Chrome Web Store or Edge Add-ons yet, so loading it unpacked is the only supported path. Do not install a `.crx` from a third party.
 
 ### From a release
 
@@ -123,7 +123,7 @@ How the sync layer behaves:
 - **Restoring is reversible.** A restore shows added, updated, removed and unchanged counts plus samples, writes a checkpoint first, and offers one undo.
 - **Credentials never travel.** The password is encrypted at rest and stripped from every export.
 
-Merge rules, lock semantics and failure codes: [docs/sync.md](docs/sync.md).
+The merge rules, the lock and the failure codes are in `src/lib/sync.ts` and its tests.
 
 ## Privacy
 
@@ -133,7 +133,6 @@ Cards, notes, tags and collections live in IndexedDB; settings and sync state li
 - Turning sync off does not delete files already on your server.
 - To report a vulnerability, follow [SECURITY.md](SECURITY.md) and report privately instead of opening a public issue.
 
-Full policy: [docs/privacy.md](docs/privacy.md).
 
 ## Permissions
 
@@ -177,7 +176,7 @@ src/
 
 Two decisions worth knowing before touching the code. Content scripts never touch IndexedDB; every read and write goes through the background worker, which keeps a single writer. And highlights use the CSS Custom Highlight API rather than wrapping text in `<mark>`, so the DOM is not modified and anchor offsets stay valid.
 
-How a saved quote is stored and found again — text map, capture candidates, scoring, constants, and the cases where recovery fails: [docs/anchoring.md](docs/anchoring.md).
+How a saved quote is stored and found again is in `src/lib/anchor.ts`: the text map, the three capture candidates, the context scoring, the constants, and the cases where recovery fails.
 
 ## Contributing
 
@@ -192,7 +191,7 @@ Marklet is maintained by [@tianjinhan](https://github.com/tianjinhan) and [@carr
 - **1.0** — store submission, Edge Add-ons first and then the Chrome Web Store; store screenshots and listing copy; a privacy page at a stable URL.
 - **After 1.0** — opt-in AI with your own API key, Firefox build, PDF annotation, incremental search indexing.
 
-Not planned: accounts, a Marklet-hosted sync service, telemetry, mobile apps. Reasoning: [docs/roadmap.md](docs/roadmap.md).
+Not planned: accounts, a Marklet-hosted sync service, telemetry, mobile apps.
 
 ## License
 

@@ -32,7 +32,7 @@ In scope:
 Out of scope:
 
 - Vulnerabilities in Chrome, Edge, or Chromium itself — report those upstream.
-- Issues that require an already-compromised browser profile or a malicious extension with equal or greater privileges. Marklet's at-rest encryption is documented as protection against plaintext dumps, not against a compromised profile (see [docs/privacy.md](docs/privacy.md)).
+- Issues that require an already-compromised browser profile or a malicious extension with equal or greater privileges. Marklet's at-rest encryption is documented as protection against plaintext dumps, not against a compromised profile.
 - Missing hardening headers on the project website or repository.
 - Reports produced solely by a scanner, with no demonstrated impact.
 - Social engineering, or physical access to an unlocked machine.

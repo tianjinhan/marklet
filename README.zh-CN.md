@@ -122,15 +122,13 @@ npm run build      # esbuild 输出到 dist/
 - **每日快照带预览。** 恢复前显示增 / 改 / 删 / 不变的差异和样例，先写检查点，恢复完还能一步撤销。
 - **凭据不外流。** 密码加密存储，任何导出里都不含它。
 
-合并规则、锁语义、失败码这些完整契约见 [docs/sync.md](docs/sync.md)（英文）。
+合并规则、锁语义、失败码在 `src/lib/sync.ts` 和它的测试里。
 
 ## 隐私
 
 卡片、笔记、标签、集在 IndexedDB；设置和同步状态在 `chrome.storage.local`。除非你导出备份或者打开 WebDAV 同步，否则什么都不会离开这台设备，同步也只跟你配的那台服务器说话。
 
-备份包是纯 JSON，请当作敏感文件，别贴进公共 gist。关掉同步不会删掉服务器上已有的东西，那得你自己清。发现漏洞请按 [SECURITY.md](SECURITY.md) 走私密报告，不要开公开 issue。完整政策：[docs/privacy.md](docs/privacy.md)（英文）。
-
-## 开发
+备份包是纯 JSON，请当作敏感文件，别贴进公共 gist。关掉同步不会删掉服务器上已有的东西，那得你自己清。发现漏洞请按 [SECURITY.md](SECURITY.md) 走私密报告，不要开公开 issue。## 开发
 
 需要 Node.js 20 或更高。
 
@@ -143,7 +141,7 @@ npm run build      # esbuild 输出到 dist/
 
 架构说明和「动代码前该知道的设计决定」见 [README.md](README.md#development)（英文）：content script 不碰 IndexedDB、高亮走 CSS Custom Highlight API 不改 DOM、锚点是 `exact + prefix + suffix + offset`。
 
-锚点怎么存、怎么找回来——文本图、三级采集候选、上下文打分、常数、以及哪些情况本来就救不回来，见 [docs/anchoring.md](docs/anchoring.md)（英文）。
+锚点怎么存、怎么找回来在 `src/lib/anchor.ts`：文本图、三级采集候选、上下文打分、常数，以及哪些情况本来就救不回来。
 
 ## 一起做
 
