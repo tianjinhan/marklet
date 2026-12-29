@@ -23,10 +23,12 @@ function Welcome() {
     }
   };
 
+  // The drawing next to each step is one of the hand-drawn icons in
+  // static/icons/koboyo; the step number stays underneath it.
   const steps = [
-    ['01', t.welcomeStep1Title, t.welcomeStep1Desc],
-    ['02', t.welcomeStep2Title, t.welcomeStep2Desc],
-    ['03', t.welcomeStep3Title, t.welcomeStep3Desc],
+    ['01', 'pointer', t.welcomeStep1Title, t.welcomeStep1Desc],
+    ['02', 'sticky-note', t.welcomeStep2Title, t.welcomeStep2Desc],
+    ['03', 'index-card', t.welcomeStep3Title, t.welcomeStep3Desc],
   ];
 
   return (
@@ -42,9 +44,12 @@ function Welcome() {
       <p className="welcome-lead">{t.welcomeLead}</p>
 
       <ol className="welcome-steps">
-        {steps.map(([num, title, desc]) => (
+        {steps.map(([num, mark, title, desc]) => (
           <li key={num}>
-            <span className="welcome-num">{num}</span>
+            <span className="welcome-mark">
+              <span className={`mark mark-${mark}`} aria-hidden="true" />
+              <span className="n">{num}</span>
+            </span>
             <div>
               <h3>{title}</h3>
               <p>{desc}</p>

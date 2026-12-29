@@ -1,7 +1,8 @@
 // Renders the four extension icons from the SVGs in scripts/icons/.
-// Three drawings rather than one scaled down, because a drawn face survives
-// 128 px and turns to mush at 16: the full one covers 48 and 128, the small one
-// 32, the micro one 16. Needs a local Chrome, same as screenshots.mjs.
+// Two drawings rather than one scaled down: the face and its 6.6 px outline
+// survive 32 px, but at 16 the outline greys into a smudge, so that size gets
+// its own drawing without an outline or a mouth. Needs a local Chrome, same as
+// screenshots.mjs.
 //
 //   node scripts/gen-icons.mjs
 //   CHROME_PATH=/path/to/chrome node scripts/gen-icons.mjs
@@ -19,8 +20,8 @@ const chrome = process.env.CHROME_PATH
 
 const PLAN = [
   ['marklet-micro', 16],
-  ['marklet-small', 32],
-  ['marklet-small', 48],
+  ['marklet', 32],
+  ['marklet', 48],
   ['marklet', 128],
 ];
 

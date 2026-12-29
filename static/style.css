@@ -216,9 +216,21 @@ select.btn { appearance: auto; }
 .welcome-steps li {
   display: flex; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line);
 }
-.welcome-num {
-  font-family: var(--serif); font-size: 20px; color: var(--amber-deep);
-  min-width: 28px; padding-top: 2px;
+.welcome-mark {
+  flex: 0 0 38px; display: flex; flex-direction: column; align-items: center;
+  gap: 5px; padding-top: 2px;
+}
+.welcome-mark .mark {
+  width: 30px; height: 30px; background: currentColor; color: var(--ink-soft);
+  -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
+  mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+}
+.welcome-mark .mark-pointer { -webkit-mask-image: url(icons/koboyo/pointer.svg); mask-image: url(icons/koboyo/pointer.svg); }
+.welcome-mark .mark-sticky-note { -webkit-mask-image: url(icons/koboyo/sticky-note.svg); mask-image: url(icons/koboyo/sticky-note.svg); }
+.welcome-mark .mark-index-card { -webkit-mask-image: url(icons/koboyo/index-card.svg); mask-image: url(icons/koboyo/index-card.svg); }
+.welcome-mark .n {
+  font-family: var(--serif); font-size: 11px; color: var(--amber-deep);
+  letter-spacing: 0.04em;
 }
 .welcome-steps h3 { font-size: 15px; font-weight: 600; }
 .welcome-steps p { color: var(--ink-soft); font-size: 13px; margin-top: 4px; line-height: 1.7; }
