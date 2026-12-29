@@ -4,6 +4,10 @@ All notable changes to Marklet. Versions follow the extension's own numbering; p
 
 ## Unreleased
 
+### Changed
+
+- **New icon.** The extension icon is now a drawn sticky-note character rather than two abstract strokes. Three drawings ship instead of one scaled picture, because the face that reads at 128 px collapses at 16: `marklet.svg` for 128, `marklet-small.svg` for 32 and 48, `marklet-micro.svg` for 16. `npm run icons` re-renders all four through local Chrome.
+
 ### Fixed
 
 - **Trailing slashes survive normalisation.** `normalizeUrl` stripped the trailing slash from every path, so `example.com/docs/` and `example.com/docs` collapsed into one key even where they serve different pages. Only the root path is collapsed now, and opaque origins are returned unchanged.

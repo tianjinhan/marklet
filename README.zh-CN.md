@@ -167,7 +167,7 @@ npm run build      # 输出到 dist/
 npm run build      # 打包 src/、复制 static/，输出 dist/
 npm run typecheck  # tsc --noEmit，strict
 npm test           # vitest：core、sync、duplicates、snapshots、packaging
-npm run icons      # 重生成 PNG 图标，无依赖
+npm run icons      # 从 scripts/icons/*.svg 重出 PNG 图标（需要本地 Chrome）
 npm run verify     # typecheck + test + build，提交前必跑
 ```
 

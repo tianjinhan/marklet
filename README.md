@@ -167,7 +167,7 @@ No analytics SDK, no remote config, no ad code.
 npm run build      # bundle src/, copy static/, write dist/
 npm run typecheck  # tsc --noEmit, strict
 npm test           # vitest: core, sync, duplicates, snapshots, packaging
-npm run icons      # regenerate the PNG icons, no dependencies
+npm run icons      # re-render the PNG icons from scripts/icons/*.svg (needs Chrome)
 npm run verify     # typecheck + test + build; run it before every commit
 ```
 
