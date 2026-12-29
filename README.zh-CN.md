@@ -31,6 +31,8 @@
 
 ---
 
+这个仓库就是扩展本体：一份 MV3 清单、四个页面，以及它们背后的库。没有后端，存下的东西都留在浏览器里。
+
 ![卡片库：置顶卡在时间线上方，中间是多选后的操作栏，下面是一张正文命中可回原文的整页剪藏](docs/images/library.png)
 
 ## 功能介绍
@@ -47,7 +49,10 @@
 
 ## 安装
 
-Marklet 还没上 Chrome 应用商店和 Edge 加载项，目前只有「加载已解压的扩展」这一条路。需要 Chrome 或 Edge 116 以上。
+> [!NOTE]
+> Marklet 还没上 Chrome 应用商店和 Edge 加载项，目前只能加载已解压的扩展。
+
+需要 Chrome 或 Edge 116 以上。
 
 ### 下载安装包
 
@@ -156,7 +161,7 @@ npm run build      # 输出到 dist/
 
 ## 开发
 
-需要 Node.js 20 或更高。
+**环境要求：** Node.js 20 或更高。
 
 ```bash
 npm run build      # 打包 src/、复制 static/，输出 dist/
@@ -182,8 +187,11 @@ src/
 
 ## 一起做
 
-- 开 PR 前先读 [CONTRIBUTING.md](CONTRIBUTING.md)，然后跑一遍 `npm run verify`。
-- `main` 是受保护的：包括维护者在内，所有人都走 PR，CI 绿加一人批准才能合。
+可以从这些地方开始：
+
+- 用 [issue 模板](https://github.com/tianjinhan/marklet/issues/new/choose) 报 bug 或提功能。
+- 用法问题去 [Discussions](https://github.com/tianjinhan/marklet/discussions)。
+- 直接开 PR：先读 [CONTRIBUTING.md](CONTRIBUTING.md)，再跑一遍 `npm run verify`。
 - 第一次来，可以找标了 [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue) 的。
 
 维护者：[@tianjinhan](https://github.com/tianjinhan)、[@carrot2333](https://github.com/carrot2333)。

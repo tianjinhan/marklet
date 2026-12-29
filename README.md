@@ -31,6 +31,8 @@
 
 ---
 
+This repository is the extension itself: an MV3 manifest, four pages and the libraries behind them. There is no backend; whatever you clip stays in the browser.
+
 ![The library: a pinned card above the day-grouped timeline, a selection bar with tag, collection and pin actions, and a page clip whose body hit links back to the sentence](docs/images/library-en.png)
 
 ## What it does
@@ -47,7 +49,10 @@
 
 ## Installation
 
-Marklet is not on the Chrome Web Store or Edge Add-ons yet, so it loads unpacked. Chrome or Edge 116 or newer.
+> [!NOTE]
+> Marklet is not on the Chrome Web Store or Edge Add-ons. Loading it unpacked is the only supported path for now.
+
+Chrome or Edge 116 or newer.
 
 ### From a release
 
@@ -156,7 +161,7 @@ No analytics SDK, no remote config, no ad code.
 
 ## Development
 
-Node.js 20 or newer.
+**Requirements:** Node.js 20 or newer.
 
 ```bash
 npm run build      # bundle src/, copy static/, write dist/
@@ -182,9 +187,12 @@ Tests are pure logic with small fakes for `chrome.*`, so `npm test` is quick and
 
 ## Contributing
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, then run `npm run verify`.
-- `main` is protected: every change, including a maintainer's, arrives as a pull request with green CI and one approval.
-- New here? Look for [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue).
+Ways to help:
+
+- Report a bug or ask for a feature through the [issue templates](https://github.com/tianjinhan/marklet/issues/new/choose).
+- Ask a usage question in [Discussions](https://github.com/tianjinhan/marklet/discussions).
+- Send a pull request. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, then run `npm run verify`.
+- New here? Start from a [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue).
 
 Maintained by [@tianjinhan](https://github.com/tianjinhan) and [@carrot2333](https://github.com/carrot2333).
 
