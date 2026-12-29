@@ -147,7 +147,7 @@ npm run build      # esbuild 输出到 dist/
 
 ## 一起做
 
-`main` 是受保护的：包括维护者在内，所有人都要走 PR，CI 绿 + 一人批准才能合。流程看 [CONTRIBUTING.md](CONTRIBUTING.md)，行为准则看 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
+`main` 是受保护的：包括维护者在内，所有人都要走 PR，CI 绿 + 一人批准才能合。流程看 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 想从小的开始，找标了 [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue) 的。
 

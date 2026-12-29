@@ -155,11 +155,11 @@ Node.js 20 or newer.
 | --- | --- |
 | `npm run build` | Bundle `src/` and copy `static/` into `dist/` |
 | `npm run typecheck` | `tsc --noEmit`, strict |
-| `npm test` | Vitest suites: 90 tests over core, sync, duplicates, snapshots and packaging |
+| `npm test` | Vitest suites: 119 tests over core, sync, duplicates, snapshots and packaging |
 | `npm run icons` | Regenerate the PNG icons, pure Node, no dependencies |
 | `npm run verify` | Type-check, test and build; run this before every commit |
 
-CI runs `npm ci`, type-check, tests and build on every push to `main` and every pull request, and uploads `dist/` as an artifact. A tag push runs the release workflow, which zips the build and opens a draft GitHub Release for a maintainer to inspect and publish.
+CI runs `npm ci`, type-check, tests and build on every push to `main` and every pull request, and uploads `dist/` as an artifact. Releases are packed by hand from a green `main`; the steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Tests are pure logic with small fakes for `chrome.*`, so `npm test` is fast and is the first thing to run when something breaks.
 
@@ -181,9 +181,9 @@ How a saved quote is stored and found again — text map, capture candidates, sc
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for the house rules, then run `npm run verify` before pushing.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, then run `npm run verify` before pushing.
 
-Marklet is maintained by [@tianjinhan](https://github.com/tianjinhan) and [@carrot2333](https://github.com/carrot2333); roles and what each covers are in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+Marklet is maintained by [@tianjinhan](https://github.com/tianjinhan) and [@carrot2333](https://github.com/carrot2333).
 
 `main` is protected: every change, including maintainer changes, arrives as a pull request with green CI and one approval. If you want something small to start with, look for [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue).
 
