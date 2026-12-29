@@ -52,6 +52,8 @@
 > [!NOTE]
 > Marklet 还没上 Chrome 应用商店和 Edge 加载项，目前只能加载已解压的扩展。
 
+![三步：解压下载的包、打开扩展页、点加载已解压的扩展程序](docs/images/install-zh.png)
+
 需要 Chrome 或 Edge 116 以上。
 
 ### 下载安装包

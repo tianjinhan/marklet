@@ -4,9 +4,14 @@ All notable changes to Marklet. Versions follow the extension's own numbering; p
 
 ## Unreleased
 
+### Added
+
+- **A drawn install figure.** The installation section of both readmes opens with three hand-drawn cards, one per step. `scripts/install-figure.mjs` renders them from the extension's own stylesheet; `COPY` at the top of that file holds both languages, so a change to the steps belongs there as well as in the readme.
+- **Marks on the welcome steps.** The three steps carry hand-drawn marks from `static/icons/koboyo` — a pointer, a sticky note and an index card — with the step number underneath. They are masked through `currentColor`, so they follow the text colour instead of carrying a colour of their own.
+
 ### Changed
 
-- **New icon.** The extension icon is now a drawn sticky-note character rather than two abstract strokes. Three drawings ship instead of one scaled picture, because the face that reads at 128 px collapses at 16: `marklet.svg` for 128, `marklet-small.svg` for 32 and 48, `marklet-micro.svg` for 16. `npm run icons` re-renders all four through local Chrome.
+- **New icon.** The extension icon is now a drawn sticky-note character rather than two abstract strokes. Two drawings ship instead of one scaled picture, because the face that reads at 128 px collapses at 16: `marklet.svg` for 32, 48 and 128, `marklet-micro.svg` for 16. The card sits inside the amber field with a slightly irregular edge, the highlighter stroke narrows like a brush, and the whole drawing leans two degrees. `npm run icons` re-renders all four sizes through local Chrome.
 
 ### Fixed
 

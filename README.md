@@ -52,6 +52,8 @@ This repository is the extension itself: an MV3 manifest, four pages and the lib
 > [!NOTE]
 > Marklet is not on the Chrome Web Store or Edge Add-ons. Loading it unpacked is the only supported path for now.
 
+![Three steps: unzip the release, open the extensions page, click Load unpacked](docs/images/install-en.png)
+
 Chrome or Edge 116 or newer.
 
 ### From a release
