@@ -1,89 +1,100 @@
-# Marklet 中文说明
+<p align="center">
+  <img src="static/icons/icon128.png" alt="Marklet" width="80" />
+</p>
 
-[English](README.md) · **简体中文**
+<h1 align="center">Marklet</h1>
 
-Chrome / Edge 上的本地优先网页剪藏：存下的句子会在原页面上保持高亮，卡片库断网也能搜；同步写的是你自己的 WebDAV 文件夹，不经过 Marklet 的服务器。
+<p align="center">
+  <strong>在网页上选中一句话存下来。下次回到那一页，它还亮在那里。</strong>
+</p>
 
-不需要账号，没有 Marklet 的服务器，也没有埋点，内容都存在浏览器的 IndexedDB 里。
+<p align="center">
+  <a href="#功能介绍">功能介绍</a> ·
+  <a href="#安装">安装</a> ·
+  <a href="#日常用法">日常用法</a> ·
+  <a href="#搜索">搜索</a> ·
+  <a href="#同步">同步</a> ·
+  <a href="#隐私">隐私</a> ·
+  <a href="#开发">开发</a> ·
+  <a href="#许可">许可</a>
+</p>
 
-![卡片库：最上方是置顶分组，中间是多选后的批量操作栏，下面是一张正文命中可回原文的页面卡](docs/images/library.png)
+<p align="center">
+  <a href="README.md">English</a>
+</p>
 
-*置顶卡单独成组；选择栏可以一次加标签、加入集、置顶；页面卡的正文命中点一下回到原文那一句。图中内容为示意。*
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.9.2-2f6f4e" alt="版本" />
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="许可" />
+  <a href="https://github.com/tianjinhan/marklet/actions/workflows/ci.yml"><img src="https://github.com/tianjinhan/marklet/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
 
-## 它做什么
+---
 
-- **先存，后注。** 点浮出的引号就落卡，笔记和标签可以之后再补，不挡保存。
-- **回访时高亮还在。** 锚点存原文加上下文字，刷新、换路由、布局位移之后那一句仍然会被画出来。
-- **中文能搜。** 本地倒排索引 + CJK 双字分词，不联网、不用向量，一万张卡片在笔记本上约 140 毫秒。
-- **同步可审查。** 一个 JSON 包放在你自己的 WebDAV 目录里，带冲突审查、每日快照和一步撤销。
+![卡片库：置顶卡在时间线上方，中间是多选后的操作栏，下面是一张正文命中可回原文的整页剪藏](docs/images/library.png)
+
+## 功能介绍
+
+- **选中就存。** 点浮出的引号，或者按 `Alt+Shift+M`。笔记和标签在提示条里随后补，不影响落卡。
+- **回访时还认得那一句。** 刷新、换路由、布局位移之后高亮会重画。锚点存的是原句加上下文字，页面重绘也不会丢。
+- **整页、单图都能摘。** 网页走正文抽取，图片带 alt 文本和来源页。
+- **断网能搜，中文也能搜。** 一万张卡片在笔记本上约 140 毫秒。搜索命中整页剪藏的正文时，卡片上显示那一句，点一下回到原文同一句。
+- **库管得住。** 按天分组的时间线和卡片墙，集、标签、筛选、多选批量处理，回收站留 30 天，每天三张旧卡的回想。
+- **能带走。** Markdown（带 front matter）、JSON、GB/T 7714-2015 与 APA 7 引文，或者每张卡一个 `.md` 打成压缩包。
+- **同步到自己服务器。** 只支持 WebDAV，默认关闭：冲突审查、每日快照、一步撤销。
 
 ![同一批卡片在卡片墙视图下，其中一张悬停后展开操作按钮](docs/images/card-wall.png)
 
-*卡片墙把置顶卡排在最前；鼠标停在卡上才显示操作按钮。*
-
-## 它不做什么
-
-以下能力目前不支持，先列出来免得装错：
-
-- **只支持 Chrome 和 Edge。** MV3，`minimum_chrome_version: 116`，没有 Firefox / Safari 版本。
-- **不做 PDF 和 ePub 标注。** 目前只有网页。
-- **没有移动端。**
-- **没有 AI。** 不摘要、不向量化、不聊天。
-- **同步不是实时的。** 单文件 + 逐条后写覆盖 + 人工冲突队列，不是 CRDT；两台设备都离线改过，冲突得你自己审。
-- **没有找回密码，因为没有账号。** 浏览器配置丢了、又没导出也没同步过，卡片就没了。导出只要一次点击，请用。
-- **加密只管落盘。** WebDAV 密码用 AES-GCM 加密存储，密钥来自扩展运行时 id 和一个本地盐，能把明文挡在存储、DevTools 和备份之外，但挡不住浏览器配置本身被拿走。
-- **锚点是尽力而为。** 页面被大改之后高亮可能丢，卡片不会丢。
-- **只有中英两种界面。**
-
-完整英文说明见 [README.md](README.md#limitations)。
-
 ## 安装
 
-Marklet 还没上 Chrome 应用商店和 Edge 加载项，目前只有「加载已解压的扩展」这一条路：
+Marklet 还没上 Chrome 应用商店和 Edge 加载项，目前只有「加载已解压的扩展」这一条路。需要 Chrome 或 Edge 116 以上。
+
+### 下载安装包
 
 1. 从 [Releases](https://github.com/tianjinhan/marklet/releases/latest) 下载 `marklet-<版本>.zip`。
-2. 解压到一个不会删的位置——那个文件夹就是扩展本体。
-3. 打开 `chrome://extensions`（或 `edge://extensions`），打开**开发者模式**。
-4. 点**加载已解压的扩展程序**，选刚解压的文件夹。
-5. 把 Marklet 固定到工具栏。欢迎页会开一次，里面有三张示例卡。
+2. 解压到一个不会删的位置。那个文件夹就是扩展本体。
+3. 打开 `chrome://extensions`（或 `edge://extensions`），打开**开发者模式**，点**加载已解压的扩展程序**，选刚解压的文件夹。
 
-从源码构建：
+然后把 Marklet 固定到工具栏。欢迎页会开一次，里面有三张示例卡。
+
+### 从源码构建
 
 ```bash
 git clone https://github.com/tianjinhan/marklet.git
 cd marklet
 npm install
-npm run build      # esbuild 输出到 dist/
+npm run build      # 输出到 dist/
 ```
 
-然后把 `dist/` 作为已解压扩展加载。改完源码重新 `npm run build`，再到扩展页点一次刷新。
+同样把 `dist/` 作为已解压扩展加载。改完源码重新 `npm run build`，再到扩展页点一次刷新。
 
 ## 日常用法
 
-| 动作 | 结果 |
-| --- | --- |
-| 选中文字 → 点浮出的引号 | 立刻落卡，页面上的提示条可加笔记、标签、撤销、进库 |
-| `Alt+Shift+M` | 同上，纯键盘 |
-| 右键 →「剪藏本页」 | 正文抽取，存成一张可搜的卡片 |
-| 右键图片 →「保存图片」 | 图片卡，带 alt 文本和来源页 |
-| `Alt+Shift+L` | 打开卡片库 |
-| 地址栏输入 `mk` 加空格 | 直接搜卡片，回车进库，选建议开原页 |
-| `/` 或 `Ctrl/⌘+F` | 库里聚焦搜索 |
-| 搜索命中页面正文 | 卡片上显示命中句和前后文，点这段文字回原文，靠 Text Fragment 落在同一句上 |
-| `Esc` | 退一层：浮层 → 选区 → 查询 → 筛选 |
-| 扩展弹窗 →「今日回想」 | 三张旧卡，按日期确定，按你的复习历史间隔；置顶卡优先占位 |
-| 卡片库 → 选中一张 →「导出 Markdown」 | 一个带 YAML front matter 的 `.md`，直接落进笔记库；选中多张仍导成一个按日期分组的文件 |
-| 设置 →「集」 | 每个集显示在库里的卡片数，可按卡片数或名称排序，「查看」直接跳到该集；删除集时卡片留在库里 |
-| 设置 →「导入书签 HTML」 | 读浏览器导出的书签文件：每个链接一张页面卡，最内层文件夹变成集，库里已有的链接会跳过 |
-| 卡片 →「置顶」 | 卡片固定在工作台最上方和卡片墙前排，并优先进入今日回想 |
-| 卡片 →「复制为 Markdown」 | 与单卡导出相同的带 front matter 文本，直接进剪贴板 |
-| 设置 →「导出为卡片文件夹 (ZIP)」 | 每张卡各自一个带同样 front matter 的 `.md`，打包成一个压缩包 |
+最常做的三件事：
 
-卡片库有两种视图：按天分组的**工作台**时间线和**卡片墙**。都能叠加筛选（集、标签、来源，以及全部 / 无笔记 / 近 7 天 / 重复），也支持多选后一次加标签、加入集、置顶、导出或删除。删除先进回收站，30 天后才真正清除。
+1. 选中一句话，点引号，在提示条里写笔记。提示条会自己收起来。
+2. 按 `Alt+Shift+L` 打开卡片库，或者在地址栏输入 `mk` 从任意标签页搜。
+3. 选中几张卡，一次导出、加标签、加入集或者置顶。
+
+| 快捷键 | 作用 |
+| --- | --- |
+| `Alt+Shift+M` | 不用鼠标，直接存下当前选区 |
+| `Alt+Shift+L` | 打开卡片库 |
+| `mk` + 空格 | 地址栏直接搜卡片 |
+| `/` 或 `Ctrl/⌘+F` | 库里聚焦搜索 |
+| `Esc` | 退一层：浮层 → 选区 → 查询 → 筛选 |
+
+其余入口：
+
+- 右键网页 →「剪藏本页」；右键图片 →「保存图片」。
+- 设置 →「导入书签 HTML」：每个链接变一张页面卡，最内层文件夹变成集，库里已有的链接会跳过。
+- 卡片 →「复制为 Markdown」；或者设置 →「导出为卡片文件夹 (ZIP)」，每张卡一个 `.md`，打成一个包。
+
+卡片库有两种视图：按天分组的时间线和卡片墙。两边的筛选一样——集、标签、来源，以及全部 / 无笔记 / 近 7 天 / 重复——都支持多选。删掉的卡在回收站里留 30 天。
 
 ## 搜索
 
-搜索框、地址栏 `mk` 入口和弹窗都接受限定词，可以和普通词一起用：
+搜索框、地址栏 `mk` 入口和弹窗都接受限定词：
 
 | 写法 | 命中 |
 | --- | --- |
@@ -91,9 +102,9 @@ npm run build      # esbuild 输出到 dist/
 | `site:news.ycombinator.com` | 来自该域名（含子域）的卡片；写站点名也行 `site:"少数派"` |
 | `is:untagged` | 还没打标签的卡片 |
 
-限定词之间可以叠加，也能和文本组合：`tag:设计 删减 site:douban.com` 返回带该标签、来自豆瓣、并且含这段文字的卡片。只写限定词时，按时间倒序列出。`is:` 后面写不认识的值会当作普通文字搜索，不会把结果静默清空。
+限定词之间能叠加，也能和普通词组合：`tag:设计 删减 site:douban.com` 返回带该标签、来自豆瓣、并且含这段文字的卡片。只写限定词时按时间倒序列出。`is:` 后面写不认识的值会当成普通文字搜，不会把结果静默清空。
 
-## 可选的 WebDAV 同步
+## 同步
 
 默认关闭。打开后，Marklet 往你指定的文件夹里写一个包和每日快照：
 
@@ -116,38 +127,73 @@ npm run build      # esbuild 输出到 dist/
 
 同步层的具体行为：
 
-- **同一时间只跑一次。** Web Locks 互斥，第二次触发直接返回 `busy`，不会互相抢。
+- **同一时间只跑一次。** Web Locks 互斥，第二次触发直接返回 `busy`。
 - **冲突排队，不覆盖。** 两台设备改了同一张卡（或同一个集），你选保留本地 / 保留云端 / 两个都要。
 - **墓碑，删了就是删了。** 你清掉的卡不会被另一台设备拉回来。
-- **每日快照带预览。** 恢复前显示增 / 改 / 删 / 不变的差异和样例，先写检查点，恢复完还能一步撤销。
-- **凭据不外流。** 密码加密存储，任何导出里都不含它。
+- **恢复可撤销。** 恢复前显示增 / 改 / 删 / 不变的差异和样例，先写检查点，恢复完还能一步撤回。
 
-合并规则、锁语义、失败码在 `src/lib/sync.ts` 和它的测试里。
+它不是实时同步：一个 JSON 包，逐条后写覆盖，冲突靠人工审。合并规则、锁语义、失败码在 `src/lib/sync.ts` 和它的测试里。
 
 ## 隐私
 
-卡片、笔记、标签、集在 IndexedDB；设置和同步状态在 `chrome.storage.local`。除非你导出备份或者打开 WebDAV 同步，否则什么都不会离开这台设备，同步也只跟你配的那台服务器说话。
+卡片、笔记、标签、集在 IndexedDB；设置和同步状态在 `chrome.storage.local`。除非你导出备份或者打开同步，否则什么都不会离开这台设备；同步也只跟你配的那台服务器说话。
 
-备份包是纯 JSON，请当作敏感文件，别贴进公共 gist。关掉同步不会删掉服务器上已有的东西，那得你自己清。发现漏洞请按 [SECURITY.md](SECURITY.md) 走私密报告，不要开公开 issue。## 开发
+- 备份包是纯 JSON，请当作敏感文件。
+- 关掉同步不会删掉服务器上已有的东西。
+- WebDAV 密码用 AES-GCM 加密存储，密钥来自扩展运行时 id 和一个本地盐。明文进不了存储、DevTools 和备份，但浏览器配置整个被拿走就挡不住。
+- 没有账号，所以也没有找回密码。配置丢了、又没导出也没同步过，卡片就没了。导出只要一次点击。
+- 发现漏洞按 [SECURITY.md](SECURITY.md) 走私密报告，别开公开 issue。
+
+| 权限 | 用途 |
+| --- | --- |
+| `storage` | 设置、同步状态和历史 |
+| `contextMenus` | 右键菜单 |
+| `alarms` | 定时同步 |
+| `<all_urls>` 内容脚本 | 在剪藏过的页面上画高亮 |
+| 可选的主机权限 | 你的 WebDAV 服务器，打开同步时才申请 |
+
+没有分析 SDK，没有远程配置，没有广告代码。
+
+## 开发
 
 需要 Node.js 20 或更高。
 
-| 命令 | 作用 |
-| --- | --- |
-| `npm run build` | 打包 `src/` 并复制 `static/` 到 `dist/` |
-| `npm run typecheck` | `tsc --noEmit`，strict |
-| `npm test` | Vitest 套件：core / sync / duplicates / snapshots |
-| `npm run verify` | typecheck + test + build，提交前必跑 |
+```bash
+npm run build      # 打包 src/、复制 static/，输出 dist/
+npm run typecheck  # tsc --noEmit，strict
+npm test           # vitest：core、sync、duplicates、snapshots、packaging
+npm run icons      # 重生成 PNG 图标，无依赖
+npm run verify     # typecheck + test + build，提交前必跑
+```
 
-架构说明和「动代码前该知道的设计决定」见 [README.md](README.md#development)（英文）：content script 不碰 IndexedDB、高亮走 CSS Custom Highlight API 不改 DOM、锚点是 `exact + prefix + suffix + offset`。
+```
+src/
+├─ background.ts   # MV3 service worker：右键菜单、命令、唯一的数据写入方
+├─ content/        # 选区界面与持久高亮
+├─ popup/          # 最近的卡、快速搜索、今日回想
+├─ library/        # 卡片库与设置页
+├─ ui/             # 共享组件、主题、i18n
+└─ lib/            # 存储、锚点、抽取、搜索、同步、快照、导出、zip
+```
 
-锚点怎么存、怎么找回来在 `src/lib/anchor.ts`：文本图、三级采集候选、上下文打分、常数，以及哪些情况本来就救不回来。
+动代码前要知道两件事。content script 从不碰 IndexedDB，所有读写都走后台 service worker，保证只有一个写入方。高亮用 CSS Custom Highlight API，不往 DOM 里包 `<mark>`，所以页面本身没被改，锚点的偏移也不会错位。
+
+测试是纯逻辑加 `chrome.*` 的小假件，`npm test` 很快，出问题先跑它。CI 在每次推 `main` 和每个 PR 上跑同一套 verify。
 
 ## 一起做
 
-`main` 是受保护的：包括维护者在内，所有人都要走 PR，CI 绿 + 一人批准才能合。流程看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- 开 PR 前先读 [CONTRIBUTING.md](CONTRIBUTING.md)，然后跑一遍 `npm run verify`。
+- `main` 是受保护的：包括维护者在内，所有人都走 PR，CI 绿加一人批准才能合。
+- 第一次来，可以找标了 [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue) 的。
 
-想从小的开始，找标了 [`good first issue`](https://github.com/tianjinhan/marklet/labels/good%20first%20issue) 的。
+维护者：[@tianjinhan](https://github.com/tianjinhan)、[@carrot2333](https://github.com/carrot2333)。
+
+## 路线
+
+- **1.0** — 先上 Edge 加载项，再上 Chrome 应用商店，配商店文案和一个固定地址的隐私页。
+- **之后** — 自带 key 的 AI 功能、Firefox 版本、PDF 标注、增量搜索索引。
+
+不做：账号体系、托管同步服务、埋点、移动端。
 
 ## 许可
 
