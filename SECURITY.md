@@ -1,6 +1,6 @@
 # Security Policy
 
-Marklet runs a content script on every page you visit and stores whatever you clip. It also holds a WebDAV credential if you enable sync. Both make security reports genuinely useful, so thank you for reading this before opening an issue.
+Marklet runs a content script on every page and keeps whatever you clip. With sync on, it also holds a WebDAV password. A problem in either place is worth a private report.
 
 ## Reporting a vulnerability
 
@@ -39,7 +39,7 @@ Out of scope:
 
 ## Security model in one paragraph
 
-Marklet is local-first. Clips and notes stay in IndexedDB; settings and sync state stay in `chrome.storage.local`. There is no Marklet server, no account and no telemetry. The only outbound traffic is to a WebDAV server the user configures, and that host permission is requested at runtime, per origin, only when sync is switched on. The WebDAV app password is encrypted with AES-GCM 256 (key derived via PBKDF2-SHA-256 from the extension runtime id plus a random local salt) so it never sits in storage as plaintext, and it is stripped from every export. A backup bundle is plain JSON and must be treated as sensitive by the user.
+Marklet is local-first. Clips and notes stay in IndexedDB; settings and sync state stay in `chrome.storage.local`. There is no server, no account and no telemetry. The only outbound traffic goes to a WebDAV server the user configures, and that host permission is asked for at runtime, per origin, only when sync is switched on. The WebDAV app password is encrypted with AES-GCM 256, the key derived through PBKDF2-SHA-256 from the extension runtime id and a random local salt, so it never sits in storage as plaintext. It is stripped from every export. A backup bundle is plain JSON and has to be treated as sensitive.
 
 ## Handling of a confirmed issue
 
